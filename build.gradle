@@ -1,0 +1,82 @@
+plugins {
+	id 'org.springframework.boot' version '2.3.4.RELEASE'
+	id 'io.spring.dependency-management' version '1.0.10.RELEASE'
+	id 'java'
+	id "org.sonarqube" version "3.0"
+    id 'jacoco'
+}
+
+group = 'com.segurosboliva'
+version = '0.0.1-SNAPSHOT'
+sourceCompatibility = '11'
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+    // compile.exclude module: 'spring-boot-starter-logging'
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web-services'
+    compile group: 'org.apache.commons', name: 'commons-lang3', version: '3.11'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    compileOnly 'org.projectlombok:lombok:1.18.8'
+	annotationProcessor 'org.projectlombok:lombok:1.18.8'
+    compile group: 'io.springfox', name: 'springfox-swagger2', version: '2.9.2'
+    compile group: 'io.springfox', name: 'springfox-swagger-ui', version: '2.9.2'
+    compile group: 'io.swagger', name: 'swagger-annotations', version: '1.5.21'
+    compile group: 'io.swagger', name: 'swagger-models', version: '1.5.21'
+	
+    testCompile group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: '2.3.4.RELEASE'
+  
+    implementation 'org.springframework.boot:spring-boot-starter-actuator:2.3.4.RELEASE'
+	testImplementation('org.springframework.boot:spring-boot-starter-test') {
+		exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
+	}
+}
+
+
+
+sonarqube {
+    properties {
+        property "sonar.projectName", "app-bc-polizas-ms"
+        property "sonar.projectKey", "segurosbolivar_app-bc-polizas-ms"
+        property "sonar.organization", "segurosbolivar"
+        property "sonar.host.url", "https://sonarcloud.io"
+        property "sonar.login", ""
+        property "sonar.jacoco.reportPaths", "build/jacoco/test.exec" // allow to automatically run and read reports for coverage
+        property "sonar.coverage.jacoco.xmlReportPaths", "build/customJacocoReportDir/test/jacocoTestReport.xml"
+        property 'sonar.exclusions', "**/test/java/**, **/common/ExceptionHandler.java, **/common/ConstantesShoppingCar.java, **/common/ShoppingCarServiceApplication.java, **/common/Api.java, **/common/enumerations/**, **/main/java/com/segurosbolivar/config/**"
+    }
+}
+
+
+test {
+ useJUnitPlatform()
+ finalizedBy jacocoTestReport 
+}
+jacocoTestReport {
+    dependsOn test 
+    reports {
+        xml.enabled true
+        csv.enabled false
+        html.destination file("${buildDir}/jacoco/jacocoTest")
+    }
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it,
+                exclude: ['**/test/java/**', '**/common/enumerations/**', '**/main/java/com/segurosbolivar/config/**']
+            )
+        }))
+    }
+}
+jacoco {
+ toolVersion = "0.8.5"
+ reportsDir = file("$buildDir/customJacocoReportDir")
+}

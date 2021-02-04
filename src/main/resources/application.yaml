@@ -1,0 +1,46 @@
+server:
+  port: ${PORT_CARRITO:80}
+  servlet:
+    contextPath: /polizas
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+paramAwsParametersNoficadorTransversalUrlEndPoint: ${PARAM_AWS_NOTIFICADOR_TRANSV_URL_ENDPOINT:https://qa-api-backend.ciencuadras.com/stage/notificador-service/V1.0.0/}
+paramAwsParametersNoficadorTransversalUrlVisitUs: ${PARAM_AWS_NOTIFICADOR_TRANSV_URL_VISIT_US:https://dev.ciencuadras.com/}
+
+
+
+spring:
+  data:
+      mongodb:
+        authentication-database: admin
+        username: root
+        password: root
+        database: test_db
+        port: 27017
+        host: localhost
+  # jpa:
+  #   properties:
+  #     hibernate:
+  #       show_sql: ${PARAM_LOGGER_SQL:false}
+  #       format_sql: ${PARAM_LOGGER_SQL:true}
+  #       dialect: org.hibernate.dialect.MySQL5Dialect
+  #   generate-ddl: false
+  #   hibernate:
+  #     naming:
+  #          physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  #          implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl	
+  #   open-in-view: false
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+# logging:
+#  level:
+#    org:
+#      hibernate:
+#        SQL: ${PARAM_LOGGER_SQL:OFF}
+#        type: trace
+
