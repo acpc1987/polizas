@@ -1,5 +1,5 @@
 server:
-  port: ${PORT_CARRITO:80}
+  port: ${PORT_CARRITO:86}
   servlet:
     contextPath: /polizas
 
