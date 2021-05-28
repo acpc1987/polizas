@@ -126,7 +126,7 @@ public class PolizasController
         vehicleRisksTwo.put("aliasRiesgo","VEHICULOS BOLIVAR");
         vehicleRisksTwo.put("polizas",vehiclePoliciesListTwo);
         vehicleRisksTwo.put("marca","RENAULT");
-        vehicleRisksTwo.put("linea","RENAULT DUSTER DAKAR 2.0");
+        vehicleRisksTwo.put("linea","DUSTER DAKAR 2.0");
         vehicleRisksTwo.put("modelo","2021");
 
         List<LinkedHashMap<String, Object>> vehicleRisksList = new ArrayList<>();
