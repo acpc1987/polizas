@@ -126,7 +126,7 @@ public class PolizasController
         vehicleRisksTwo.put("aliasRiesgo","VEHICULOS BOLIVAR");
         vehicleRisksTwo.put("polizas",vehiclePoliciesListTwo);
         vehicleRisksTwo.put("marca","RENAULT");
-        vehicleRisksTwo.put("linea","RENAULT DUSTER DAKAR 2.0");
+        vehicleRisksTwo.put("linea","DUSTER DAKAR 2.0");
         vehicleRisksTwo.put("modelo","2021");
 
         List<LinkedHashMap<String, Object>> vehicleRisksList = new ArrayList<>();
@@ -171,9 +171,12 @@ public class PolizasController
         healthRisks.put("aliasRiesgo", "MI GRUPO - PLAN CRECIENTE -");
         healthRisks.put("polizas", healthPoliciesList);
 
+        List<LinkedHashMap<String, Object>> healthRisksList = new ArrayList<>();
+        healthRisksList.add(healthRisks);
+
         LinkedHashMap<String, Object> healthSubWorldOne = new LinkedHashMap<>();
         healthSubWorldOne.put("nombreSubMundo","VIDA");
-        healthSubWorldOne.put("riesgos",healthRisks);
+        healthSubWorldOne.put("riesgos",healthRisksList);
 
         List<LinkedHashMap<String, Object>> healthSubWorlds = new ArrayList<>();
         healthSubWorlds.add(healthSubWorldOne);

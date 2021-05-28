@@ -39,6 +39,13 @@ class PolizasControllerTest
     }
 
     @Test
+    void whenGetPolizasMoc_thenResponseOkReturn() throws Exception
+    {
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
     void whenGetPolizas_thenResponseFailReturn() throws Exception
     {
         Mockito.when(polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID)).thenThrow(RuntimeException.class);
