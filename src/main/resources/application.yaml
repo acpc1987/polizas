@@ -1,16 +1,16 @@
 server:
-  port: ${PORT_CARRITO:86}
+  port: ${PORT_CARRITO:80}
   address: 0.0.0.0
   servlet:
-    contextPath: /polizas
+    contextPath: /polizas-service
 
 management:
   endpoint:
     health:
       show-details: always
 
-polizasServiceUrl: ${COM_POLIZAS_SERVICE_URL:http://localhost:80/poliza/api/v1/polizasClientes}
+polizasServiceUrl: ${COM_POLIZAS_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/poliza/api/v1/polizasClientes}
 vehiculoServiceUrl: ${COM_SEGURO_VEHICULO_SERVICE_URL:http://localhost:84/seguro_vehiculo/api/v1/vehiculos}
-polizasServiceUrlApiKey: ${COM_POLIZAS_API_KEY:BBBB}
-vehiculoServiceUrlApiKey: ${COM_SEGURO_VEHICULO_SERVICE_API_KEY:AAAA}
+polizasServiceUrlApiKey: ${COM_POLIZAS_API_KEY:4Qsus5DlSD8gXesXfEBzN4ZBRrXaw67e4IQ6CFZX}
+vehiculoServiceUrlApiKey: ${COM_SEGURO_VEHICULO_SERVICE_API_KEY:2d5cW2KWsp3se7SkcLF2y2FEcj1jK0PT7Hrdyn0C}
 
