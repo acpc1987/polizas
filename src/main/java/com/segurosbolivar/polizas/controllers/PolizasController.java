@@ -171,9 +171,12 @@ public class PolizasController
         healthRisks.put("aliasRiesgo", "MI GRUPO - PLAN CRECIENTE -");
         healthRisks.put("polizas", healthPoliciesList);
 
+        List<LinkedHashMap<String, Object>> healthRisksList = new ArrayList<>();
+        healthRisksList.add(healthRisks);
+
         LinkedHashMap<String, Object> healthSubWorldOne = new LinkedHashMap<>();
         healthSubWorldOne.put("nombreSubMundo","VIDA");
-        healthSubWorldOne.put("riesgos",healthRisks);
+        healthSubWorldOne.put("riesgos",healthRisksList);
 
         List<LinkedHashMap<String, Object>> healthSubWorlds = new ArrayList<>();
         healthSubWorlds.add(healthSubWorldOne);
