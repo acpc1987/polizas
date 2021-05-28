@@ -75,14 +75,41 @@ public class PolizasController
         vehiclePoliciesOne.put("codSecc","1");
         vehiclePoliciesOne.put("nombreSecc","AUTOMOVILES");
 
+        vehiclePoliciesOne.put("codRamo","250");
+        vehiclePoliciesOne.put("codSecc","1");
+        vehiclePoliciesOne.put("nombreProducto","NUEVO PRODUCTO AUTOMOVILES");
+        vehiclePoliciesOne.put("poliza","1004539301701");
+        vehiclePoliciesOne.put("numeroSecuenciaPoliza","1");
+        vehiclePoliciesOne.put("polizaAnterior","1");
+        vehiclePoliciesOne.put("fechaVencimiento","2021-05-27");
+        vehiclePoliciesOne.put("fechaVigencia","2020-09-21");
+        vehiclePoliciesOne.put("valorTotalAsegurado","1");
+        vehiclePoliciesOne.put("tipoCarnet","1");
+        vehiclePoliciesOne.put("endoso","3");
+        vehiclePoliciesOne.put("numeroRiesgo","1");
+
+
         LinkedHashMap<String, String> vehiclePoliciesTwo = new LinkedHashMap<>();
         vehiclePoliciesTwo.put("codCia","4");
         vehiclePoliciesTwo.put("codSecc","2");
         vehiclePoliciesTwo.put("nombreSecc","CAMIONES");
 
+        vehiclePoliciesTwo.put("codRamo","250");
+        vehiclePoliciesTwo.put("codSecc","1");
+        vehiclePoliciesTwo.put("nombreProducto","NUEVO PRODUCTO CAMIONES");
+        vehiclePoliciesTwo.put("poliza","1004539301701");
+        vehiclePoliciesTwo.put("numeroSecuenciaPoliza","1");
+        vehiclePoliciesTwo.put("polizaAnterior","1");
+        vehiclePoliciesTwo.put("fechaVencimiento","2021-11-21");
+        vehiclePoliciesTwo.put("fechaVigencia","2020-09-21");
+        vehiclePoliciesTwo.put("valorTotalAsegurado","1");
+        vehiclePoliciesTwo.put("tipoCarnet","1");
+        vehiclePoliciesTwo.put("endoso","3");
+        vehiclePoliciesTwo.put("numeroRiesgo","1");
+
         List<LinkedHashMap<String, String>> vehiclePoliciesList = new ArrayList<>();
         vehiclePoliciesList.add(vehiclePoliciesOne);
-        //vehiclePoliciesList.add(vehiclePoliciesTwo);
+        vehiclePoliciesList.add(vehiclePoliciesTwo);
 
         LinkedHashMap<String, Object> vehicleRisksOne = new LinkedHashMap<>();
         vehicleRisksOne.put("nombreRiesgo","ZXU898");
@@ -96,7 +123,6 @@ public class PolizasController
         vehicleRisksTwo.put("nombreRiesgo","FZW563");
         vehicleRisksTwo.put("aliasRiesgo","VEHICULOS BOLIVAR");
         vehicleRisksTwo.put("polizas",vehiclePoliciesList);
-        vehicleRisksTwo.put("placa","HTU599");
         vehicleRisksTwo.put("marca","RENAULT");
         vehicleRisksTwo.put("linea","RENAULT DUSTER DAKAR 2.0");
         vehicleRisksTwo.put("modelo","2021");
