@@ -2,53 +2,112 @@ openapi: 3.0.0
 info:
   version: '2016-09-12T23:19:28Z'
   title: {title}
-paths:
-  '/polizas/{proxy+}':
-    x-amazon-apigateway-any-method:
-      # security:
-      #   - EndPointAuthorizer:
-      #     - "{scopeRead}"
-      #     - "{scopeWrite}"
-      parameters:
-        - name: proxy
-          in: path
-          required: true
-          schema:
-            type: string
-      responses: {}
-      x-amazon-apigateway-integration:
-        responses:
-          default:
-            statusCode: '200'
-        requestParameters:
-          integration.request.path.proxy: method.request.path.proxy
-        uri: '{uri}'
-        passthroughBehavior: when_no_match
-        httpMethod: ANY
-        cacheNamespace: rbftud
-        cacheKeyParameters:
-          - method.request.path.proxy
-        type: http_proxy
-
-# components:
-#   schemas:
-#     Empty:
-#       title: "Empty Schema"
-#       type: "object"
-
-#   securitySchemes:
-#     EndPointAuthorizer:
-#       type: apiKey
-#       name: Authorization
-#       in: header
-#       x-amazon-apigateway-authtype: cognito_user_pools
-#       x-amazon-apigateway-authorizer:
-#         type: cognito_user_pools
-#         providerARNs:
-#           - {cognitoUrn}
-
 servers:
   - url: '{basePath}'
     variables:
       basePath:
-        default: /test
+        default: /
+paths:
+  '/polizas/polizasCliente':
+    get:
+      operationId: tipo documento
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 200 response
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Empty"
+      security:
+        - {authorizerName}: []
+      x-amazon-apigateway-integration:
+        type: "http"
+        uri: '{uri}/polizasCliente'
+        httpMethod: GET
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestParameters:
+          integration.request.path.documentType: "method.request.path.documentType"
+          integration.request.path.documentId: "method.request.path.documentId"
+        passthroughBehavior: "when_no_match"
+        connectionType: "VPC_LINK"
+        connectionId: '{vpc_link}'
+    options:
+      parameters:
+        - name: "documentType"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        - name: "documentId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      x-amazon-apigateway-integration:
+        type: "mock"
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{\"statusCode\": 200}"
+        passthroughBehavior: "when_no_match"
+
+
+
+components:
+  schemas:
+    Empty:
+      title: "Empty Schema"
+      type: "object"
+  securitySchemes:
+    {authorizerName}:
+      type: "apiKey"
+      name: "Authorization"
+      in: "header"
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        authorizerUri: '{authorizer}'
+        authorizerResultTtlInSeconds: 300
+        type: "token"
+        authorizerCredentials: '{authorizerCredentials}'

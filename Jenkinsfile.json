@@ -2,100 +2,84 @@
     "environment": {
         "dockerImage": "java11-gradle",
         "region": "us-east-1",
-        "repositoryUrl": "https://290296201161.dkr.ecr.us-east-1.amazonaws.com",
         "imageTag": "latest",
         "fileApiSpec": "api_spec.yaml",
         "pathApiSpec": "."
     },
     "dockerfile": {
-        "app": "ciencuadras-carrito-compras-ms-0.0.1-SNAPSHOT.jar"
+        "app": "app-bc-polizas-ms-0.0.1-SNAPSHOT.jar"
     },
     "dev": {
-        "cluster": "ciencuadras-dev-ms-java-fargate",
-        "securityGroups": "sg-0519cb6154b078681",
-        "subnets": "subnet-0432c3727cc89017e,subnet-054d8b31d448166e7",
+        "cluster": "app-bc-dev-ecs-cluster",
+        "serviceName": "app-bc-polizas-ms-service",
+        "securityGroups": "sg-0e05bb795aec05157",
+        "subnets": "subnet-060893087147fca38,subnet-0ee5aebaac6f041cf,subnet-098cec698f62b211c",
         "assignPublicIp": "ENABLED",
-        "taskDefinition": "ciencuadras-dev-java-carrito_compras-tsk",
+        "taskDefinition": "app-bc-polizas-ms-family",
         "launchType": "FARGATE",
         "taskCount": "2",
-        "repositoryImage": "290296201161.dkr.ecr.us-east-1.amazonaws.com/ciencuadras-dev-carrito-compras-ms-fargate"
-    },
-    "qa": {
-        "cluster": "ciencuadras-stage-ms-java-fargate",
-        "securityGroups": "sg-0f1ed0e639ef19fb0",
-        "subnets": "subnet-0c03389b66f28e762,subnet-078783bec2d4ebce9",
-        "assignPublicIp": "ENABLED",
-        "taskDefinition": "ciencuadras-stage-java-carrito_compras-tsk",
-        "launchType": "FARGATE",
-        "taskCount": "2",
-        "repositoryImage": "290296201161.dkr.ecr.us-east-1.amazonaws.com/ciencuadras-stage-carrito-compras-ms-fargate"
+        "repositoryUrl": "https://300342771130.dkr.ecr.us-east-1.amazonaws.com",
+        "repositoryImage": "300342771130.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "stage": {
-        "cluster": "ciencuadras-pre-ms-java-fargate",
-        "securityGroups": "sg-0e5bc1c7d8b214df0",
-        "subnets": "subnet-0403fe2054c97f268,subnet-00886eb26821e0e9f",
+        "cluster": "app-bc-stage-ecs-cluster",
+        "serviceName": "app-bc-polizas-ms-service",
+        "securityGroups": "sg-0f8d65b510595d44f",
+        "subnets": "subnet-01ef4be25be4f4b8b,subnet-0996c33c57e9fe4b1,subnet-01a14199033931d52",
         "assignPublicIp": "ENABLED",
-        "taskDefinition": "ciencuadras-pre-java-carrito_compras-tsk",
+        "taskDefinition": "app-bc-polizas-ms-family",
         "launchType": "FARGATE",
         "taskCount": "2",
-        "repositoryImage": "290296201161.dkr.ecr.us-east-1.amazonaws.com/ciencuadras-pre-carrito-compras-ms-fargate"
+        "repositoryUrl": "https://989522218239.dkr.ecr.us-east-1.amazonaws.com",
+        "repositoryImage": "989522218239.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "prod": {
-        "cluster": "ciencuadras-prod-ms-java-fargate",
-        "subnets": "subnet-0fafcfadafb123a11,subnet-05fe1c8623a92e61a",
-        "securityGroups": "sg-04f745592132670c9",
+        "cluster": "app-bc-prod-ecs-clusters",
+        "serviceName": "app-bc-polizas-ms-service",
+        "securityGroups": "sg-03d00227d2fec3e73",
+        "subnets": "subnet-0e6915eb0c06a15c9,subnet-0d4fdec7c41390774,subnet-08a8dc24d9d011c9f",
         "assignPublicIp": "ENABLED",
-        "taskDefinition": "ciencuadras-prod-java-carrito_compras-tsk",
+        "taskDefinition": "app-bc-polizas-ms-family",
         "launchType": "FARGATE",
         "taskCount": "2",
-        "repositoryImage": "290296201161.dkr.ecr.us-east-1.amazonaws.com/ciencuadras-prod-carrito-compras-ms-fargate"
+        "repositoryUrl": "https://390198534324.dkr.ecr.us-east-1.amazonaws.com",
+        "repositoryImage": "390198534324.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "apigateway": {
-        "dev" : {
-            "name": "ciencuadras-dev-api-gateway"
-        },
-        "qa": {
-            "name": "ciencuadras-stage-api-gateway"
+        "dev": {
+            "name": "app-bc-dev-api"
         },
         "stage": {
-            "name": "ciencuadras-pre-api-gateway"
+            "name": "app-bc-stage-api"
         },
         "prod": {
-            "name": "ciencuadras-prod-api-gateway"
+            "name": "app-bc-prod-api"
         }
     },
     "swaggerParameters": {
         "dev": {
-            "basePath": "https://dev-api-backend-elb.ciencuadras.com/{basePath}",
-            "uri" : "https://dev-api-backend-elb.ciencuadras.com/shopping-car-service/V1.0.0/shoppingCarService/{proxy}",
-            "credential": "arn:aws:iam::290296201161:role/ciencuadras-dev-role-apigateway",
-            "cognitoUrn": "arn:aws:cognito-idp:us-east-1:290296201161:userpool/us-east-1_EsXkt14Hb",
-            "scopeRead": "ciencuadras-dev-api-server/read",
-            "scopeWrite": "ciencuadras-dev-api-server/write"
-        },
-        "qa": {
-            "basePath": "https://qa-api-backend-elb.ciencuadras.com/{basePath}",
-            "uri" : "https://qa-api-backend-elb.ciencuadras.com/shopping-car-service/V1.0.0/shoppingCarService/{proxy}",
-            "credential": "arn:aws:iam::290296201161:role/ciencuadras-stage-role-apigateway",
-            "cognitoUrn": "arn:aws:cognito-idp:us-east-1:290296201161:userpool/us-east-1_hrI9nsld7",
-            "scopeRead": "ciencuadras-stage-api-server/read",
-            "scopeWrite": "ciencuadras-stage-api-server/write"
+            "basePath": "http://app-bc-dev-nlb-db0e9e935ea12d1f.elb.us-east-1.amazonaws.com/{basePath}",
+            "uri": "http://app-bc-dev-nlb-db0e9e935ea12d1f.elb.us-east-1.amazonaws.com/polizas-service/api/V1.0.0",
+            "authorizer": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:300342771130:function:app-bc-dev-authorizer/invocations",
+            "authorizerName": "app-bc-lambda-authorizer",
+            "authorizerCredentials": "arn:aws:iam::300342771130:role/app-bc-dev-role-apigateway",
+            "vpc_link" : "av17pb"
         },
         "stage": {
-            "basePath": "https://pre-api-backend-elb.ciencuadras.com/{basePath}",
-            "uri" : "https://pre-api-backend-elb.ciencuadras.com/shopping-car-service/V1.0.0/shoppingCarService/{proxy}",
-            "credential": "arn:aws:iam::290296201161:role/ciencuadras-pre-role-apigateway",
-            "cognitoUrn": "arn:aws:cognito-idp:us-east-1:290296201161:userpool/us-east-1_qQVG3ds7N",
-            "scopeRead": "ciencuadras-pre-api-server/read",
-            "scopeWrite": "ciencuadras-pre-api-server/write"
+            "basePath": "http://app-bc-stage-nlb-9a7a5777fd810728.elb.us-east-1.amazonaws.com/{basePath}",
+            "uri": "http://app-bc-stage-nlb-9a7a5777fd810728.elb.us-east-1.amazonaws.com/polizas-service/api/V1.0.0",
+            "authorizer": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:989522218239:function:app-bc-stage-authorizer/invocations",
+            "authorizerName": "app-bc-lambda-authorizer",
+            "authorizerCredentials": "arn:aws:iam::989522218239:role/app-bc-stage-role-apigateway",
+            "vpc_link" : "hj65qh"
         },
         "prod": {
-            "basePath": "https://api-backend-elb.ciencuadras.com//{basePath}",
-            "uri" : "https://api-backend-elb.ciencuadras.com/shopping-car-service/V1.0.0/shoppingCarService/{proxy}",
-            "credential": "arn:aws:iam::290296201161:role/ciencuadras-dev-role-apigateway",
-            "cognitoUrn": "arn:aws:cognito-idp:us-east-1:290296201161:userpool/us-east-1_EsXkt14Hb",
-            "scopeRead": "ciencuadras-prod-api-server/read",
-            "scopeWrite": "ciencuadras-prod-api-server/write"
+            "basePath": "http://app-bc-prod-nlb-7df8411b21d9e829.elb.us-east-1.amazonaws.com/{basePath}",
+            "uri": "http://app-bc-prod-nlb-7df8411b21d9e829.elb.us-east-1.amazonaws.com/polizas-service/api/V1.0.0",
+            "authorizer": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:390198534324:function:app-bc-prod-authorizer/invocations",
+            "authorizerName": "app-bc-lambda-authorizer",
+            "authorizerCredentials": "arn:aws:iam::390198534324:role/app-bc-prod-role-apigateway",
+            "vpc_link" : "2dembx"
         }
     }
 }
