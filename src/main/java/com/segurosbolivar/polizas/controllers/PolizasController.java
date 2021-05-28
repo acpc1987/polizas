@@ -2,9 +2,10 @@ package com.segurosbolivar.polizas.controllers;
 
 
 import com.segurosbolivar.PolizasServiceApplication;
-import com.segurosbolivar.common.ErrorResponse;
-import com.segurosbolivar.common.enumerations.ResponseType;
-import io.swagger.annotations.ApiOperation;
+import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.services.PolizaWorldService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,13 +14,155 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
 
+/**
+ * PolizasController <br>
+ *
+ * @author DREAMCODE <br>
+ *
+ * @date 27/05/2021
+ * @version 1.0
+ */
 @CrossOrigin(origins = "*", allowedHeaders = "*", methods= {RequestMethod.GET,RequestMethod.POST,RequestMethod.DELETE,RequestMethod.OPTIONS,RequestMethod.HEAD,RequestMethod.PUT,RequestMethod.PATCH})
 @RestController
-@RequestMapping(PolizasServiceApplication.PATH_SERVICE)
-public class PolizasController {
+@RequestMapping(PolizasServiceApplication.PATH_SERVICE + "polizasCliente")
+public class PolizasController
+{
 
     private static final Logger LOG = LoggerFactory.getLogger(PolizasController.class);
 
+    private static final String ERROR_BOLIVAR_CONMIGO_MESSAGE = "Error en el servicio PolizaWorldService: %s";
+    private static final String ERROR_BOLIVAR_CONMIGO_GENERAL = "Error en la petici\u00f3n de informaci\u00f3n de Polizas por usuario";
 
+
+    PolizaWorldService polizaWorldService;
+
+    @Autowired
+    public PolizasController(PolizaWorldService polizaWorldService){
+        this.polizaWorldService = polizaWorldService;
+    }
+
+    @GetMapping(value = "/info", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @ResponseStatus(value = HttpStatus.OK)
+    @ResponseBody
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@RequestParam String documentType, @RequestParam String documentId){
+        try{
+
+            return new ResponseEntity<>(polizaWorldService.getPolizasBolivarWorlds(documentType, documentId), HttpStatus.OK);
+        }
+        catch(Exception err)
+        {
+            LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_MESSAGE, err));
+            return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(HttpStatus.INTERNAL_SERVER_ERROR.toString(), ERROR_BOLIVAR_CONMIGO_GENERAL)) ,
+                    null, true), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE})
+    @ResponseStatus(value = HttpStatus.OK)
+    @ResponseBody
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@RequestParam String documentType, @RequestParam String documentId){
+
+        ResponseDTO responseDTO = new ResponseDTO<>();
+
+        //VEHICULOS MOCK
+        LinkedHashMap<String, String> vehiclePoliciesOne = new LinkedHashMap<>();
+        vehiclePoliciesOne.put("codCia","3");
+        vehiclePoliciesOne.put("codSecc","1");
+        vehiclePoliciesOne.put("nombreSecc","AUTOMOVILES");
+
+        LinkedHashMap<String, String> vehiclePoliciesTwo = new LinkedHashMap<>();
+        vehiclePoliciesTwo.put("codCia","4");
+        vehiclePoliciesTwo.put("codSecc","2");
+        vehiclePoliciesTwo.put("nombreSecc","CAMIONES");
+
+        List<LinkedHashMap<String, String>> vehiclePoliciesList = new ArrayList<>();
+        vehiclePoliciesList.add(vehiclePoliciesOne);
+        //vehiclePoliciesList.add(vehiclePoliciesTwo);
+
+        LinkedHashMap<String, Object> vehicleRisksOne = new LinkedHashMap<>();
+        vehicleRisksOne.put("nombreRiesgo","CHEVROLET CORSA ACTIVE MT 1400 BSE509");
+        vehicleRisksOne.put("aliasRiesgo","MI VEHICULOS BOLIVAR");
+        vehicleRisksOne.put("polizas",vehiclePoliciesList);
+        vehicleRisksOne.put("placa","HTU578");
+        vehicleRisksOne.put("marca","NISSAN");
+        vehicleRisksOne.put("linea","SENTRA");
+        vehicleRisksOne.put("modelo","2014");
+
+        LinkedHashMap<String, Object> vehicleRisksTwo = new LinkedHashMap<>();
+        vehicleRisksTwo.put("nombreRiesgo","RENAULT DUSTER DAKAR 2.0");
+        vehicleRisksTwo.put("aliasRiesgo","VEHICULOS BOLIVAR");
+        vehicleRisksTwo.put("polizas",vehiclePoliciesList);
+        vehicleRisksTwo.put("placa","HTU599");
+        vehicleRisksTwo.put("marca","RENAULT");
+        vehicleRisksTwo.put("linea","DUSTER");
+        vehicleRisksTwo.put("modelo","2021");
+
+        List<LinkedHashMap<String, Object>> vehicleRisksList = new ArrayList<>();
+        vehicleRisksList.add(vehicleRisksOne);
+        vehicleRisksList.add(vehicleRisksTwo);
+
+        LinkedHashMap<String, Object> vehicleSubWorldOne = new LinkedHashMap<>();
+        vehicleSubWorldOne.put("nombreSubMundo","VEHICULOS");
+        vehicleSubWorldOne.put("riesgos",vehicleRisksList);
+
+        List<LinkedHashMap<String, Object>> vehicleSubWorlds = new ArrayList<>();
+        vehicleSubWorlds.add(vehicleSubWorldOne);
+
+        LinkedHashMap<String, Object> vehicleWorld = new LinkedHashMap<>();
+        vehicleWorld.put("nombreMundo","VEHICULOS");
+        vehicleWorld.put("subMundos",vehicleSubWorlds);
+        //END VEHICULOS MOCK
+
+        //HEALTH MOCK
+        LinkedHashMap<String, String> healthPoliciesOne = new LinkedHashMap<>();
+        healthPoliciesOne.put("codCia","2");
+        healthPoliciesOne.put("codSecc","21");
+        healthPoliciesOne.put("nombreSecc","GRUPO PLAN CRECIENTE");
+        healthPoliciesOne.put("codRamo", "719");
+        healthPoliciesOne.put("nombreProducto", "SEGURO COLECTIVO DE VIDA GRUPO");
+        healthPoliciesOne.put("rol", "1");
+        healthPoliciesOne.put("poliza", "2787093610202");
+        healthPoliciesOne.put("numeroSecuenciaPoliza", "");
+        healthPoliciesOne.put("polizaAnterior", "");
+        healthPoliciesOne.put("fechaVencimiento", "2010-09-01");
+        healthPoliciesOne.put("fechaVigencia","2009-09-01");
+        healthPoliciesOne.put("valorTotalAsegurado","140113080");
+        healthPoliciesOne.put("tipoCarnet","");
+        healthPoliciesOne.put("endoso","1");
+        healthPoliciesOne.put("numeroRiesgo","1");
+
+        List<LinkedHashMap<String, String>> healthPoliciesList = new ArrayList<>();
+        healthPoliciesList.add(healthPoliciesOne);
+
+        LinkedHashMap<String, Object> healthRisks = new LinkedHashMap<>();
+        healthRisks.put("nombreRiesgo","GUZMAN VASQUEZ ANGELA MARCELA");
+        healthRisks.put("aliasRiesgo", "MI GRUPO - PLAN CRECIENTE -");
+        healthRisks.put("polizas", healthPoliciesList);
+
+        LinkedHashMap<String, Object> healthSubWorldOne = new LinkedHashMap<>();
+        healthSubWorldOne.put("nombreSubMundo","VIDA");
+        healthSubWorldOne.put("riesgos",healthRisks);
+
+        List<LinkedHashMap<String, Object>> healthSubWorlds = new ArrayList<>();
+        healthSubWorlds.add(healthSubWorldOne);
+
+        LinkedHashMap<String, Object> healthWorld = new LinkedHashMap<>();
+        healthWorld.put("nombreMundo","SALUD-VIDA");
+        healthWorld.put("subMundos",healthSubWorlds);
+        //END HEALTH MOCK
+
+
+        ArrayList<LinkedHashMap<String, Object>> response = new ArrayList<>();
+        response.add(vehicleWorld);
+        response.add(healthWorld);
+
+        responseDTO.setBody(response);
+
+        return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+    }
 }
