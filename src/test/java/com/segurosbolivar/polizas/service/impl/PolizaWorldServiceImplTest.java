@@ -117,7 +117,7 @@ class PolizaWorldServiceImplTest {
                                 "}")
                         .build()));
         var response = polizaWorldService.getInfoPlate(PLATE_TEST);
-        Assert.assertTrue(response.containsKey("placa"));
+        Assert.assertTrue(response.containsKey("linea"));
     }
 
 }

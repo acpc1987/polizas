@@ -81,7 +81,9 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
         String urlRequest = endPointPlates.concat("/".concat(plate));
         var response = getWebClient().get().uri(urlRequest).
                 header("x-api-key", endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
-        return ((LinkedHashMap) response.get("data"));
+        LinkedHashMap<String, String> responsePlate = (LinkedHashMap) response.get("data");
+        responsePlate.remove("placa");
+        return responsePlate;
     }
 
     public WebClient getWebClient()
