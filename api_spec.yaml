@@ -1,0 +1,113 @@
+openapi: 3.0.0
+info:
+  version: '2016-09-12T23:19:28Z'
+  title: {title}
+servers:
+  - url: '{basePath}'
+    variables:
+      basePath:
+        default: /
+paths:
+  '/polizas/consultaPolizasCliente/{documentType}/{documentId}':
+    get:
+      operationId: tipo documento
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 200 response
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Empty"
+      security:
+        - {authorizerName}: []
+      x-amazon-apigateway-integration:
+        type: "http"
+        uri: '{uri}/consultaPolizasCliente/{documentType}/{documentId}'
+        httpMethod: GET
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestParameters:
+          integration.request.path.documentType: "method.request.path.documentType"
+          integration.request.path.documentId: "method.request.path.documentId"
+        passthroughBehavior: "when_no_match"
+        connectionType: "VPC_LINK"
+        connectionId: '{vpc_link}'
+    options:
+      parameters:
+        - name: "documentType"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        - name: "documentId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      x-amazon-apigateway-integration:
+        type: "mock"
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{\"statusCode\": 200}"
+        passthroughBehavior: "when_no_match"
+
+
+
+components:
+  schemas:
+    Empty:
+      title: "Empty Schema"
+      type: "object"
+  securitySchemes:
+    {authorizerName}:
+      type: "apiKey"
+      name: "Authorization"
+      in: "header"
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        authorizerUri: '{authorizer}'
+        authorizerResultTtlInSeconds: 300
+        type: "token"
+        authorizerCredentials: '{authorizerCredentials}'
