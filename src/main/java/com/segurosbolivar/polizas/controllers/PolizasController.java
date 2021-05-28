@@ -29,7 +29,7 @@ import java.util.List;
  */
 @CrossOrigin(origins = "*", allowedHeaders = "*", methods= {RequestMethod.GET,RequestMethod.POST,RequestMethod.DELETE,RequestMethod.OPTIONS,RequestMethod.HEAD,RequestMethod.PUT,RequestMethod.PATCH})
 @RestController
-@RequestMapping(PolizasServiceApplication.PATH_SERVICE + "polizasCliente")
+@RequestMapping(PolizasServiceApplication.PATH_SERVICE)
 public class PolizasController
 {
 
@@ -62,10 +62,10 @@ public class PolizasController
         }
     }
 
-    @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = {"consultaPolizasCliente/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@RequestParam String documentType, @RequestParam String documentId){
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId")  String documentId){
 
         ResponseDTO responseDTO = new ResponseDTO<>();
 

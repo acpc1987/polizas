@@ -8,7 +8,7 @@ servers:
       basePath:
         default: /
 paths:
-  '/polizas/polizasCliente':
+  '/polizas/consultaPolizasCliente/{documentType}/{documentId}':
     get:
       operationId: tipo documento
       parameters:
@@ -37,7 +37,7 @@ paths:
         - {authorizerName}: []
       x-amazon-apigateway-integration:
         type: "http"
-        uri: '{uri}/polizasCliente'
+        uri: '{uri}/consultaPolizasCliente/{documentType}/{documentId}'
         httpMethod: GET
         responses:
           default:
