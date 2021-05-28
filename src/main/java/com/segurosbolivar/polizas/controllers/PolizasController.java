@@ -107,14 +107,16 @@ public class PolizasController
         vehiclePoliciesTwo.put("endoso","3");
         vehiclePoliciesTwo.put("numeroRiesgo","1");
 
-        List<LinkedHashMap<String, String>> vehiclePoliciesList = new ArrayList<>();
-        vehiclePoliciesList.add(vehiclePoliciesOne);
-        vehiclePoliciesList.add(vehiclePoliciesTwo);
+        List<LinkedHashMap<String, String>> vehiclePoliciesListOne = new ArrayList<>();
+        vehiclePoliciesListOne.add(vehiclePoliciesOne);
+
+        List<LinkedHashMap<String, String>> vehiclePoliciesListTwo = new ArrayList<>();
+        vehiclePoliciesListTwo.add(vehiclePoliciesTwo);
 
         LinkedHashMap<String, Object> vehicleRisksOne = new LinkedHashMap<>();
         vehicleRisksOne.put("nombreRiesgo","ZXU898");
         vehicleRisksOne.put("aliasRiesgo","MI VEHICULOS BOLIVAR");
-        vehicleRisksOne.put("polizas",vehiclePoliciesList);
+        vehicleRisksOne.put("polizas",vehiclePoliciesListOne);
         vehicleRisksOne.put("marca","NISSAN");
         vehicleRisksOne.put("linea","SENTRA");
         vehicleRisksOne.put("modelo","2014");
@@ -122,7 +124,7 @@ public class PolizasController
         LinkedHashMap<String, Object> vehicleRisksTwo = new LinkedHashMap<>();
         vehicleRisksTwo.put("nombreRiesgo","FZW563");
         vehicleRisksTwo.put("aliasRiesgo","VEHICULOS BOLIVAR");
-        vehicleRisksTwo.put("polizas",vehiclePoliciesList);
+        vehicleRisksTwo.put("polizas",vehiclePoliciesListTwo);
         vehicleRisksTwo.put("marca","RENAULT");
         vehicleRisksTwo.put("linea","RENAULT DUSTER DAKAR 2.0");
         vehicleRisksTwo.put("modelo","2021");
