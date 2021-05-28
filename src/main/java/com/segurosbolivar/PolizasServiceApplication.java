@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 @EnableAutoConfiguration
 public class PolizasServiceApplication {
-	public static final String PATH_SERVICE = "/api/v1/";
+	public static final String PATH_SERVICE = "/api/V1.0.0/";
 
 
 	public static void main(String[] args) {
