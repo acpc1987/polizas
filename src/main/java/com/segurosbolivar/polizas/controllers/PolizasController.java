@@ -69,7 +69,8 @@ public class PolizasController
 
         ResponseDTO responseDTO = new ResponseDTO<>();
 
-        //VEHICULOS MOCK
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        //VEHICULOS MOCK 1
         LinkedHashMap<String, String> vehiclePoliciesOne = new LinkedHashMap<>();
         vehiclePoliciesOne.put("codCia","3");
         vehiclePoliciesOne.put("codSecc","1");
@@ -145,7 +146,7 @@ public class PolizasController
         vehicleWorld.put("subMundos",vehicleSubWorlds);
         //END VEHICULOS MOCK
 
-        //HEALTH MOCK
+        //HEALTH MOCK 1
         LinkedHashMap<String, String> healthPoliciesOne = new LinkedHashMap<>();
         healthPoliciesOne.put("codCia","2");
         healthPoliciesOne.put("codSecc","21");
@@ -186,10 +187,214 @@ public class PolizasController
         healthWorld.put("subMundos",healthSubWorlds);
         //END HEALTH MOCK
 
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        //VEHICULOS MOCK 2
+        LinkedHashMap<String, String> vehiclePoliciesOneA = new LinkedHashMap<>();
+        vehiclePoliciesOneA.put("codCia","3");
+        vehiclePoliciesOneA.put("codSecc","1");
+        vehiclePoliciesOneA.put("nombreSecc","AUTOMOVILES");
+
+        vehiclePoliciesOneA.put("codRamo","250");
+        vehiclePoliciesOneA.put("codSecc","1");
+        vehiclePoliciesOneA.put("nombreProducto","NUEVO PRODUCTO AUTOMOVILES");
+        vehiclePoliciesOneA.put("poliza","1004539301701");
+        vehiclePoliciesOneA.put("numeroSecuenciaPoliza","1");
+        vehiclePoliciesOneA.put("polizaAnterior","1");
+        vehiclePoliciesOneA.put("fechaVencimiento","2021-05-27");
+        vehiclePoliciesOneA.put("fechaVigencia","2020-09-21");
+        vehiclePoliciesOneA.put("valorTotalAsegurado","1");
+        vehiclePoliciesOneA.put("tipoCarnet","1");
+        vehiclePoliciesOneA.put("endoso","3");
+        vehiclePoliciesOneA.put("numeroRiesgo","1");
+
+
+        LinkedHashMap<String, String> vehiclePoliciesTwoA = new LinkedHashMap<>();
+        vehiclePoliciesTwoA.put("codCia","4");
+        vehiclePoliciesTwoA.put("codSecc","2");
+        vehiclePoliciesTwoA.put("nombreSecc","CAMIONES");
+
+        vehiclePoliciesTwoA.put("codRamo","250");
+        vehiclePoliciesTwoA.put("codSecc","1");
+        vehiclePoliciesTwoA.put("nombreProducto","NUEVO PRODUCTO CAMIONES");
+        vehiclePoliciesTwoA.put("poliza","1004539301701");
+        vehiclePoliciesTwoA.put("numeroSecuenciaPoliza","1");
+        vehiclePoliciesTwoA.put("polizaAnterior","1");
+        vehiclePoliciesTwoA.put("fechaVencimiento","2021-11-21");
+        vehiclePoliciesTwoA.put("fechaVigencia","2020-09-21");
+        vehiclePoliciesTwoA.put("valorTotalAsegurado","1");
+        vehiclePoliciesTwoA.put("tipoCarnet","1");
+        vehiclePoliciesTwoA.put("endoso","3");
+        vehiclePoliciesTwoA.put("numeroRiesgo","1");
+
+
+        LinkedHashMap<String, String> vehiclePoliciesThreeA = new LinkedHashMap<>();
+        vehiclePoliciesThreeA.put("codCia","4");
+        vehiclePoliciesThreeA.put("codSecc","2");
+        vehiclePoliciesThreeA.put("nombreSecc","CAMIONES");
+
+        vehiclePoliciesThreeA.put("codRamo","250");
+        vehiclePoliciesThreeA.put("codSecc","1");
+        vehiclePoliciesThreeA.put("nombreProducto","NUEVO PRODUCTO CAMIONES");
+        vehiclePoliciesThreeA.put("poliza","1004539301701");
+        vehiclePoliciesThreeA.put("numeroSecuenciaPoliza","1");
+        vehiclePoliciesThreeA.put("polizaAnterior","1");
+        vehiclePoliciesThreeA.put("fechaVencimiento","2021-07-01");
+        vehiclePoliciesThreeA.put("fechaVigencia","2020-09-21");
+        vehiclePoliciesThreeA.put("valorTotalAsegurado","1");
+        vehiclePoliciesThreeA.put("tipoCarnet","1");
+        vehiclePoliciesThreeA.put("endoso","3");
+        vehiclePoliciesThreeA.put("numeroRiesgo","1");
+
+
+        List<LinkedHashMap<String, String>> vehiclePoliciesListOneA = new ArrayList<>();
+        vehiclePoliciesListOneA.add(vehiclePoliciesOneA);
+
+        List<LinkedHashMap<String, String>> vehiclePoliciesListTwoA = new ArrayList<>();
+        vehiclePoliciesListTwoA.add(vehiclePoliciesTwoA);
+
+        List<LinkedHashMap<String, String>> vehiclePoliciesListThreeA = new ArrayList<>();
+        vehiclePoliciesListThreeA.add(vehiclePoliciesThreeA);
+
+        LinkedHashMap<String, Object> vehicleRisksOneA = new LinkedHashMap<>();
+        vehicleRisksOneA.put("nombreRiesgo","NDZ204");
+        vehicleRisksOneA.put("aliasRiesgo","MI VEHICULOS BOLIVAR");
+        vehicleRisksOneA.put("polizas",vehiclePoliciesListOneA);
+        vehicleRisksOneA.put("marca","NISSAN");
+        vehicleRisksOneA.put("linea","SENTRA");
+        vehicleRisksOneA.put("modelo","2014");
+
+        LinkedHashMap<String, Object> vehicleRisksTwoA = new LinkedHashMap<>();
+        vehicleRisksTwoA.put("nombreRiesgo","FVW202");
+        vehicleRisksTwoA.put("aliasRiesgo","VEHICULOS BOLIVAR");
+        vehicleRisksTwoA.put("polizas",vehiclePoliciesListTwoA);
+        vehicleRisksTwoA.put("marca","RENAULT");
+        vehicleRisksTwoA.put("linea","DUSTER DAKAR 2.0");
+        vehicleRisksTwoA.put("modelo","2021");
+
+        LinkedHashMap<String, Object> vehicleRisksThreeA = new LinkedHashMap<>();
+        vehicleRisksThreeA.put("nombreRiesgo","EMR901");
+        vehicleRisksThreeA.put("aliasRiesgo","VEHICULOS BOLIVAR");
+        vehicleRisksThreeA.put("polizas",vehiclePoliciesListThreeA);
+        vehicleRisksThreeA.put("marca","TOYOTA");
+        vehicleRisksThreeA.put("linea","PRADO");
+        vehicleRisksThreeA.put("modelo","2015");
+
+        List<LinkedHashMap<String, Object>> vehicleRisksListA = new ArrayList<>();
+        vehicleRisksListA.add(vehicleRisksOneA);
+        vehicleRisksListA.add(vehicleRisksTwoA);
+        vehicleRisksListA.add(vehicleRisksThreeA);
+
+        LinkedHashMap<String, Object> vehicleSubWorldOneA = new LinkedHashMap<>();
+        vehicleSubWorldOneA.put("nombreSubMundo","VEHICULOS");
+        vehicleSubWorldOneA.put("riesgos",vehicleRisksListA);
+
+        List<LinkedHashMap<String, Object>> vehicleSubWorldsA = new ArrayList<>();
+        vehicleSubWorldsA.add(vehicleSubWorldOneA);
+
+        LinkedHashMap<String, Object> vehicleWorldA = new LinkedHashMap<>();
+        vehicleWorldA.put("nombreMundo","VEHICULOS");
+        vehicleWorldA.put("subMundos",vehicleSubWorldsA);
+        //END VEHICULOS MOCK
+
+        //HEALTH MOCK 2
+        LinkedHashMap<String, String> healthPoliciesOneA = new LinkedHashMap<>();
+        healthPoliciesOneA.put("codCia","2");
+        healthPoliciesOneA.put("codSecc","21");
+        healthPoliciesOneA.put("nombreSecc","GRUPO PLAN CRECIENTE");
+        healthPoliciesOneA.put("codRamo", "719");
+        healthPoliciesOneA.put("nombreProducto", "SEGURO COLECTIVO DE VIDA GRUPO");
+        healthPoliciesOneA.put("rol", "1");
+        healthPoliciesOneA.put("poliza", "2787093610202");
+        healthPoliciesOneA.put("numeroSecuenciaPoliza", "");
+        healthPoliciesOneA.put("polizaAnterior", "");
+        healthPoliciesOneA.put("fechaVencimiento", "2010-09-01");
+        healthPoliciesOneA.put("fechaVigencia","2009-09-01");
+        healthPoliciesOneA.put("valorTotalAsegurado","140113080");
+        healthPoliciesOneA.put("tipoCarnet","");
+        healthPoliciesOneA.put("endoso","1");
+        healthPoliciesOneA.put("numeroRiesgo","1");
+
+        List<LinkedHashMap<String, String>> healthPoliciesListA = new ArrayList<>();
+        healthPoliciesListA.add(healthPoliciesOneA);
+
+        LinkedHashMap<String, Object> healthRisksA = new LinkedHashMap<>();
+        healthRisksA.put("nombreRiesgo","GUZMAN VASQUEZ ANGELA MARCELA");
+        healthRisksA.put("aliasRiesgo", "MI GRUPO - PLAN CRECIENTE -");
+        healthRisksA.put("polizas", healthPoliciesListA);
+
+        List<LinkedHashMap<String, Object>> healthRisksListA = new ArrayList<>();
+        healthRisksListA.add(healthRisksA);
+
+        LinkedHashMap<String, Object> healthSubWorldOneA = new LinkedHashMap<>();
+        healthSubWorldOneA.put("nombreSubMundo","VIDA");
+        healthSubWorldOneA.put("riesgos",healthRisksListA);
+
+        List<LinkedHashMap<String, Object>> healthSubWorldsA = new ArrayList<>();
+        healthSubWorldsA.add(healthSubWorldOneA);
+
+        LinkedHashMap<String, Object> healthWorldA = new LinkedHashMap<>();
+        healthWorldA.put("nombreMundo","SALUD-VIDA");
+        healthWorldA.put("subMundos",healthSubWorldsA);
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        //HEALTH MOCK 3
+        LinkedHashMap<String, String> healthPoliciesOneEmpty = new LinkedHashMap<>();
+        healthPoliciesOneEmpty.put("codCia","2");
+        healthPoliciesOneEmpty.put("codSecc","21");
+        healthPoliciesOneEmpty.put("nombreSecc","GRUPO PLAN CRECIENTE");
+        healthPoliciesOneEmpty.put("codRamo", "719");
+        healthPoliciesOneEmpty.put("nombreProducto", "SEGURO COLECTIVO DE VIDA GRUPO");
+        healthPoliciesOneEmpty.put("rol", "1");
+        healthPoliciesOneEmpty.put("poliza", "2787093610202");
+        healthPoliciesOneEmpty.put("numeroSecuenciaPoliza", "");
+        healthPoliciesOneEmpty.put("polizaAnterior", "");
+        healthPoliciesOneEmpty.put("fechaVencimiento", "2010-09-01");
+        healthPoliciesOneEmpty.put("fechaVigencia","2009-09-01");
+        healthPoliciesOneEmpty.put("valorTotalAsegurado","140113080");
+        healthPoliciesOneEmpty.put("tipoCarnet","");
+        healthPoliciesOneEmpty.put("endoso","1");
+        healthPoliciesOneEmpty.put("numeroRiesgo","1");
+
+        List<LinkedHashMap<String, String>> healthPoliciesListEmpty = new ArrayList<>();
+        healthPoliciesListEmpty.add(healthPoliciesOneEmpty);
+
+        LinkedHashMap<String, Object> healthRisksEmpty = new LinkedHashMap<>();
+        healthRisksEmpty.put("nombreRiesgo","GUZMAN VASQUEZ ANGELA MARCELA");
+        healthRisksEmpty.put("aliasRiesgo", "MI GRUPO - PLAN CRECIENTE -");
+        healthRisksEmpty.put("polizas", healthPoliciesListEmpty);
+
+        List<LinkedHashMap<String, Object>> healthRisksListEmpty = new ArrayList<>();
+        healthRisksListEmpty.add(healthRisksEmpty);
+
+        LinkedHashMap<String, Object> healthSubWorldOneEmpty = new LinkedHashMap<>();
+        healthSubWorldOneEmpty.put("nombreSubMundo","VIDA");
+        healthSubWorldOneEmpty.put("riesgos",healthRisksListEmpty);
+
+        List<LinkedHashMap<String, Object>> healthSubWorldsEmpty = new ArrayList<>();
+        healthSubWorldsEmpty.add(healthSubWorldOneEmpty);
+
+        LinkedHashMap<String, Object> healthWorldEmpty = new LinkedHashMap<>();
+        healthWorldEmpty.put("nombreMundo","SALUD-VIDA");
+        healthWorldEmpty.put("subMundos",healthSubWorldsEmpty);
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
         ArrayList<LinkedHashMap<String, Object>> response = new ArrayList<>();
-        response.add(vehicleWorld);
-        response.add(healthWorld);
+
+        switch (documentId){
+            case "70253162":
+                response.add(vehicleWorld);
+                response.add(healthWorld);
+                break;
+            case "74187593":
+                response.add(vehicleWorldA);
+                response.add(healthWorldA);
+                break;
+            default:
+                response.add(healthWorldEmpty);
+        }
 
         responseDTO.setBody(response);
 
