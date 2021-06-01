@@ -24,6 +24,9 @@ class PolizasControllerTest
     private static final String DOCUMENT_TYPE = "CC";
     private static final String DOCUMENT_ID = "00001";
 
+    private static final String DOCUMENT_ID_ONE   = "70253162";
+    private static final String DOCUMENT_ID_TWO   = "74187593";
+
     @BeforeEach
     void setUp()
     {
@@ -41,8 +44,14 @@ class PolizasControllerTest
     @Test
     void whenGetPolizasMoc_thenResponseOkReturn() throws Exception
     {
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID);
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityOne = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID);
+        assertEquals(HttpStatus.OK, responseEntityOne.getStatusCode());
+
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityTwo = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID_ONE);
+        assertEquals(HttpStatus.OK, responseEntityTwo.getStatusCode());
+
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityThree = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID_TWO);
+        assertEquals(HttpStatus.OK, responseEntityThree.getStatusCode());
     }
 
     @Test
