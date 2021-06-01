@@ -115,7 +115,6 @@ public class PolizasController
         vehiclePoliciesOne.put(NOMBRE_SECC,AUTOMOVILES);
 
         vehiclePoliciesOne.put(COD_RAMO,"250");
-        vehiclePoliciesOne.put(COD_SECCION,"1");
         vehiclePoliciesOne.put(NOMBRE_PRODUCTO,"NUEVO PRODUCTO AUTOMOVILES");
         vehiclePoliciesOne.put(POLIZA,"1004539301701");
         vehiclePoliciesOne.put(POLIZA_ANTERIOR,"1");
