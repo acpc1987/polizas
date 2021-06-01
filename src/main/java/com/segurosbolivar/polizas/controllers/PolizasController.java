@@ -41,6 +41,8 @@ public class PolizasController
 
     PolizaWorldService polizaWorldService;
 
+    private static final String COOD_SECCION = "codSecc";
+
     @Autowired
     public PolizasController(PolizaWorldService polizaWorldService){
         this.polizaWorldService = polizaWorldService;
@@ -73,11 +75,11 @@ public class PolizasController
         //VEHICULOS MOCK 1
         LinkedHashMap<String, String> vehiclePoliciesOne = new LinkedHashMap<>();
         vehiclePoliciesOne.put("codCia","3");
-        vehiclePoliciesOne.put("codSecc","1");
+        vehiclePoliciesOne.put(COOD_SECCION,"1");
         vehiclePoliciesOne.put("nombreSecc","AUTOMOVILES");
 
         vehiclePoliciesOne.put("codRamo","250");
-        vehiclePoliciesOne.put("codSecc","1");
+        vehiclePoliciesOne.put(COOD_SECCION,"1");
         vehiclePoliciesOne.put("nombreProducto","NUEVO PRODUCTO AUTOMOVILES");
         vehiclePoliciesOne.put("poliza","1004539301701");
         vehiclePoliciesOne.put("numeroSecuenciaPoliza","1");
@@ -92,11 +94,11 @@ public class PolizasController
 
         LinkedHashMap<String, String> vehiclePoliciesTwo = new LinkedHashMap<>();
         vehiclePoliciesTwo.put("codCia","4");
-        vehiclePoliciesTwo.put("codSecc","2");
+        vehiclePoliciesTwo.put(COOD_SECCION,"2");
         vehiclePoliciesTwo.put("nombreSecc","CAMIONES");
 
         vehiclePoliciesTwo.put("codRamo","250");
-        vehiclePoliciesTwo.put("codSecc","1");
+        vehiclePoliciesTwo.put(COOD_SECCION,"1");
         vehiclePoliciesTwo.put("nombreProducto","NUEVO PRODUCTO CAMIONES");
         vehiclePoliciesTwo.put("poliza","1004539301701");
         vehiclePoliciesTwo.put("numeroSecuenciaPoliza","1");
@@ -149,7 +151,7 @@ public class PolizasController
         //HEALTH MOCK 1
         LinkedHashMap<String, String> healthPoliciesOne = new LinkedHashMap<>();
         healthPoliciesOne.put("codCia","2");
-        healthPoliciesOne.put("codSecc","21");
+        healthPoliciesOne.put(COOD_SECCION,"21");
         healthPoliciesOne.put("nombreSecc","GRUPO PLAN CRECIENTE");
         healthPoliciesOne.put("codRamo", "719");
         healthPoliciesOne.put("nombreProducto", "SEGURO COLECTIVO DE VIDA GRUPO");
@@ -191,11 +193,11 @@ public class PolizasController
         //VEHICULOS MOCK 2
         LinkedHashMap<String, String> vehiclePoliciesOneA = new LinkedHashMap<>();
         vehiclePoliciesOneA.put("codCia","3");
-        vehiclePoliciesOneA.put("codSecc","1");
+        vehiclePoliciesOneA.put(COOD_SECCION,"1");
         vehiclePoliciesOneA.put("nombreSecc","AUTOMOVILES");
 
         vehiclePoliciesOneA.put("codRamo","250");
-        vehiclePoliciesOneA.put("codSecc","1");
+        vehiclePoliciesOneA.put(COOD_SECCION,"1");
         vehiclePoliciesOneA.put("nombreProducto","NUEVO PRODUCTO AUTOMOVILES");
         vehiclePoliciesOneA.put("poliza","1004539301701");
         vehiclePoliciesOneA.put("numeroSecuenciaPoliza","1");
@@ -210,11 +212,11 @@ public class PolizasController
 
         LinkedHashMap<String, String> vehiclePoliciesTwoA = new LinkedHashMap<>();
         vehiclePoliciesTwoA.put("codCia","4");
-        vehiclePoliciesTwoA.put("codSecc","2");
+        vehiclePoliciesTwoA.put(COOD_SECCION,"2");
         vehiclePoliciesTwoA.put("nombreSecc","CAMIONES");
 
         vehiclePoliciesTwoA.put("codRamo","250");
-        vehiclePoliciesTwoA.put("codSecc","1");
+        vehiclePoliciesTwoA.put(COOD_SECCION,"1");
         vehiclePoliciesTwoA.put("nombreProducto","NUEVO PRODUCTO CAMIONES");
         vehiclePoliciesTwoA.put("poliza","1004539301701");
         vehiclePoliciesTwoA.put("numeroSecuenciaPoliza","1");
@@ -229,11 +231,11 @@ public class PolizasController
 
         LinkedHashMap<String, String> vehiclePoliciesThreeA = new LinkedHashMap<>();
         vehiclePoliciesThreeA.put("codCia","4");
-        vehiclePoliciesThreeA.put("codSecc","2");
+        vehiclePoliciesThreeA.put(COOD_SECCION,"2");
         vehiclePoliciesThreeA.put("nombreSecc","CAMIONES");
 
         vehiclePoliciesThreeA.put("codRamo","250");
-        vehiclePoliciesThreeA.put("codSecc","1");
+        vehiclePoliciesThreeA.put(COOD_SECCION,"1");
         vehiclePoliciesThreeA.put("nombreProducto","NUEVO PRODUCTO CAMIONES");
         vehiclePoliciesThreeA.put("poliza","1004539301701");
         vehiclePoliciesThreeA.put("numeroSecuenciaPoliza","1");
