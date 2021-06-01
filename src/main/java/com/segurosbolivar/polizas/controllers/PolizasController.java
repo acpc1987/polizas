@@ -115,7 +115,6 @@ public class PolizasController
         vehiclePoliciesOne.put(NOMBRE_SECC,AUTOMOVILES);
 
         vehiclePoliciesOne.put(COD_RAMO,"250");
-        vehiclePoliciesOne.put(COD_SECCION,"1");
         vehiclePoliciesOne.put(NOMBRE_PRODUCTO,"NUEVO PRODUCTO AUTOMOVILES");
         vehiclePoliciesOne.put(POLIZA,"1004539301701");
         vehiclePoliciesOne.put(POLIZA_ANTERIOR,"1");
@@ -133,7 +132,6 @@ public class PolizasController
         vehiclePoliciesTwo.put(NOMBRE_SECC,CAMIONES);
 
         vehiclePoliciesTwo.put(COD_RAMO,"250");
-        vehiclePoliciesTwo.put(COD_SECCION,"1");
         vehiclePoliciesTwo.put(NOMBRE_PRODUCTO,"NUEVO PRODUCTO CAMIONES");
         vehiclePoliciesTwo.put(POLIZA,"1004539301701");
         vehiclePoliciesTwo.put(NUM_SEC_POL,"1");
@@ -232,7 +230,6 @@ public class PolizasController
         vehiclePoliciesOneA.put(NOMBRE_SECC,AUTOMOVILES);
 
         vehiclePoliciesOneA.put(COD_RAMO,"250");
-        vehiclePoliciesOneA.put(COD_SECCION,"1");
         vehiclePoliciesOneA.put(NOMBRE_PRODUCTO,"NUEVO PRODUCTO - AUTOMOVILES");
         vehiclePoliciesOneA.put(POLIZA,"1004539301701");
         vehiclePoliciesOneA.put(POLIZA_ANTERIOR,"1");
@@ -250,7 +247,6 @@ public class PolizasController
         vehiclePoliciesTwoA.put(NOMBRE_SECC,CAMIONES);
 
         vehiclePoliciesTwoA.put(COD_RAMO,"250");
-        vehiclePoliciesTwoA.put(COD_SECCION,"1");
         vehiclePoliciesTwoA.put(NOMBRE_PRODUCTO,"NUEVO PRODUCTO - CAMIONES");
         vehiclePoliciesTwoA.put(POLIZA,"1004539301701");
         vehiclePoliciesTwoA.put(POLIZA_ANTERIOR,"1");
@@ -268,7 +264,6 @@ public class PolizasController
         vehiclePoliciesThreeA.put(NOMBRE_SECC,CAMIONES);
 
         vehiclePoliciesThreeA.put(COD_RAMO,"250");
-        vehiclePoliciesThreeA.put(COD_SECCION,"1");
         vehiclePoliciesThreeA.put(NOMBRE_PRODUCTO,"NUEVO PRODUCTO CAMIONES");
         vehiclePoliciesThreeA.put(POLIZA,"1004539301701");
         vehiclePoliciesThreeA.put(POLIZA_ANTERIOR,"1");
