@@ -84,10 +84,10 @@ public class PolizasController
         this.polizaWorldService = polizaWorldService;
     }
 
-    @GetMapping(value = "/info", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = "/info/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@RequestParam String documentType, @RequestParam String documentId){
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId){
         try{
 
             return new ResponseEntity<>(polizaWorldService.getPolizasBolivarWorlds(documentType, documentId), HttpStatus.OK);

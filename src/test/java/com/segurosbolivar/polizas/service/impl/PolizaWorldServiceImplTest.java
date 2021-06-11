@@ -79,6 +79,7 @@ class PolizaWorldServiceImplTest {
                                 "        \"riesgos\": [\n" +
                                 "          {\n" +
                                 "            \"nombreRiesgo\": \"HTU578\",\n" +
+                                "            \"identificacionRiesgo\": \"HTU578\",\n" +
                                 "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n" +
                                 "            \"polizas\": [\n" +
                                 "              {\n" +
