@@ -46,6 +46,8 @@ class PolizaWorldServiceImplTest {
         ReflectionTestUtils.setField(polizaWorldService, "endPointPlates", "/platesEndPoint");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasApiKey", "/polizasApiKey");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPlatesApiKey", "/platesApiKey");
+        ReflectionTestUtils.setField(polizaWorldService, "pathPlate", "/");
+        ReflectionTestUtils.setField(polizaWorldService, "pathPolicy", "/");
 
     }
 

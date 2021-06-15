@@ -41,6 +41,10 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
     private String endPointPolizasApiKey;
     @Value("${vehiculoServiceUrlApiKey}")
     private String endPointPlatesApiKey;
+    @Value("${vehiculoServicePath}")
+    private String pathPlate;
+    @Value("${polizasServicesPath}")
+    private String pathPolicy;
 
 
 
@@ -58,7 +62,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
     @Override
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document)
     {
-        String finalUri = endPointPolizas.concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
+        String finalUri = endPointPolizas.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
         PolicyDTO policyDTO = new PolicyDTO();
         try
         {
@@ -102,7 +106,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
 
     public LinkedHashMap getInfoPlate(String plate)
     {
-        String urlRequest = endPointPlates.concat("/".concat(plate));
+        String urlRequest = endPointPlates.concat(pathPlate).concat("/".concat(plate));
         var response = getWebClient().get().uri(urlRequest).
                 header(API_KEY, endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
         LinkedHashMap<String, String> responsePlate = (LinkedHashMap) response.get("data");
