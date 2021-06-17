@@ -84,7 +84,7 @@ public class PolizasController
         this.polizaWorldService = polizaWorldService;
     }
 
-    @GetMapping(value = "consultaPolizasCliente/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = "info/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId){
@@ -100,7 +100,7 @@ public class PolizasController
         }
     }
 
-    @GetMapping(value = {"info/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = {"consultaPolizasCliente/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId")  String documentId){
