@@ -43,7 +43,7 @@ public class ProfileServiceImpl implements ProfileService
 
             var response = getWebClient().post().
                     uri(endPointProfile).
-                    header(AUTHORIZATION, token).
+                    //header(AUTHORIZATION, token).
                     body(BodyInserters.fromValue(token)).
                     retrieve().bodyToMono(ResponseDTO.class).block();
 
