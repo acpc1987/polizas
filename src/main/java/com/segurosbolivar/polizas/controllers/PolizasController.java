@@ -95,6 +95,8 @@ public class PolizasController
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token){
+        LOG.info("PolizasController URL   ".concat(token));
+        System.out.println("PolizasController TOKEN ".concat(token));
         try
         {
             UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
