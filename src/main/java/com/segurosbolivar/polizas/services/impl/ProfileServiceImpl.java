@@ -11,11 +11,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * <br>ProfileServiceImpl.<br/>
+ *
+ * @author DREAMCODE
+ * @since 18/06/2021
+ * @version 1.0
+ * Historia de Modificaciones
+ * ---------------------------
+ * Autor              Fecha          Modificacion
+ * DREAMCODE         18/06/2021      Creaci\u00f3n
+ * -----------------  -------------- ----------------------------
+ */
 @Service
 public class ProfileServiceImpl implements ProfileService
 {
@@ -23,8 +34,6 @@ public class ProfileServiceImpl implements ProfileService
     private static final String AUTHORIZATION        = "Authorization";
     @Value("${endPointProfile}")
     private String endPointProfile;
-
-    private static final Logger LOG                  = LoggerFactory.getLogger(ProfileServiceImpl.class);
 
     @Override
     public UserBasicInfoDTO getProfileInfoFromToken(String token)
@@ -44,7 +53,6 @@ public class ProfileServiceImpl implements ProfileService
             userBasicInfoDTO.setDocumentType(userBasicInfoMap.get("documentType"));
             userBasicInfoDTO.setEmail(userBasicInfoMap.get("email"));
             return userBasicInfoDTO;
-
     }
 
     public WebClient getWebClient()

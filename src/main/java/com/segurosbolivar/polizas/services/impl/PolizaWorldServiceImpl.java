@@ -96,9 +96,17 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
             policyDTO.setPolicys(response);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
+        catch(org.springframework.web.reactive.function.client.WebClientResponseException err)
+        {
+            LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
+            policyDTO.setStatus(String.valueOf(err.getStatusCode().value()));
+            policyDTO.setPolicys(new ArrayList());
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        }
         catch (Exception err)
         {
             LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
+            policyDTO.setStatus(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCodeErrorHttp());
             policyDTO.setPolicys(new ArrayList());
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
