@@ -12,6 +12,9 @@ paths:
     get:
       operationId: tipo documento
       parameters:
+        - name: "Authorization"
+          in: "header"
+          required: true
         - name: documentType
           in: path
           required: true
@@ -52,6 +55,9 @@ paths:
         connectionId: '{vpc_link}'
     options:
       parameters:
+        - name: "Authorization"
+          in: "header"
+          required: true        -
         - name: "documentType"
           in: "path"
           required: true
