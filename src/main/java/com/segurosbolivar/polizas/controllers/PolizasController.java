@@ -103,6 +103,7 @@ public class PolizasController
         catch(Exception err)
         {
             LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_MESSAGE, err));
+            err.printStackTrace();
             return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())) ,
                     null, true), HttpStatus.INTERNAL_SERVER_ERROR);
         }
