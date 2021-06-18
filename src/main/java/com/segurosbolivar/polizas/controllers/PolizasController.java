@@ -2,13 +2,16 @@ package com.segurosbolivar.polizas.controllers;
 
 
 import com.segurosbolivar.PolizasServiceApplication;
+import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
 import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
+import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +40,9 @@ public class PolizasController
 
     private static final String ERROR_BOLIVAR_CONMIGO_MESSAGE = "Error en el servicio PolizaWorldService: %s";
     private static final String ERROR_BOLIVAR_CONMIGO_GENERAL = "Error en la petici\u00f3n de informaci\u00f3n de Polizas por usuario";
+
+    @Autowired
+    ProfileServiceImpl profileService;
 
 
     PolizaWorldService polizaWorldService;
@@ -87,10 +93,11 @@ public class PolizasController
     @GetMapping(value = "info/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId){
-        try{
-
-            return new ResponseEntity<>(polizaWorldService.getPolizasBolivarWorlds(documentType, documentId), HttpStatus.OK);
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token){
+        try
+        {
+            UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
+            return new ResponseEntity<>(polizaWorldService.getPolizasBolivarWorlds(userBasicInfoDTO.getDocumentType(), userBasicInfoDTO.getDocument()), HttpStatus.OK);
         }
         catch(Exception err)
         {
@@ -103,8 +110,12 @@ public class PolizasController
     @GetMapping(value = {"consultaPolizasCliente/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId")  String documentId){
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@PathVariable(value = "documentType")  String documentType,
+                                                               @PathVariable(value = "documentId")  String documentId,
+                                                               @RequestHeader(HttpHeaders.AUTHORIZATION) String token)
+    {
 
+        profileService.getProfileInfoFromToken(token);
         ResponseDTO responseDTO = new ResponseDTO<>();
 
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
