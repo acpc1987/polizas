@@ -31,7 +31,7 @@ import java.util.Map;
 public class ProfileServiceImpl implements ProfileService
 {
     private static final String MIME_TYPE            = "application/json";
-    private static final String AUTHORIZATION        = "Authorization";
+    private static final String AUTHORIZATION        = "authorization";
     @Value("${endPointProfile}")
     private String endPointProfile;
 

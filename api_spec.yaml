@@ -50,6 +50,7 @@ paths:
         requestParameters:
           integration.request.path.documentType: "method.request.path.documentType"
           integration.request.path.documentId: "method.request.path.documentId"
+          integration.request.header.Authorization: "method.request.header.Authorization"
         passthroughBehavior: "when_no_match"
         connectionType: "VPC_LINK"
         connectionId: '{vpc_link}'
