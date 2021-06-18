@@ -16,7 +16,7 @@ import lombok.Getter;
 @Getter
 public enum ErrorsCodeEnum
 {
-    BAD_REQUEST("01","400","Request in\u00e1lida"),
+    BAD_REQUEST("01","400","Request inv\u00e1lida"),
     UNAUTHORIZED("02","401","Autenticaci\u00f3n necesaria"),
     FORBIDDEN("03","403","No tiene permisos"),
     NOT_FOUND("04","404","Servicio no encontrado"),
