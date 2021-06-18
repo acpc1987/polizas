@@ -24,9 +24,6 @@ import java.util.List;
  */
 public class ResponseBuilderCommonsAPI extends ResponseBuilderDTO {
     private static final String ERROR_MESSAGE = "Remote server error";
-    private static final String ERROR_CODE    = "500";
-    private static final String OK_CODE       = "200";
-    private static final String EMPTY_MESSAGE = "";
 
     public ResponseBuilderCommonsAPI(BaseDTO responseObject) {
         super();
@@ -34,19 +31,9 @@ public class ResponseBuilderCommonsAPI extends ResponseBuilderDTO {
     }
 
     @Override
-    public void buildResponseDTO(BaseDTO responseObject) {
+    public void buildResponseDTO(BaseDTO responseObject)
+    {
         PolicyDTO policyDTO = (PolicyDTO) responseObject;
-        ResponseDTO<ArrayList> responseDTO = new ResponseDTO<>();
-        if(policyDTO.getPolicys().isEmpty())
-        {
-            responseDTO.addError(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(),
-                    ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription()));
-            setResponseDTO(responseDTO);
-        }
-        else
-            {
-                responseDTO.setBody((ArrayList) policyDTO.getPolicys());
-                setResponseDTO(responseDTO);
-            }
+        buildResponseDTO(policyDTO.getStatus(), ERROR_MESSAGE,responseObject);
     }
 }

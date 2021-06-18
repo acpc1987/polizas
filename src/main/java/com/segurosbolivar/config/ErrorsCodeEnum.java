@@ -22,7 +22,7 @@ public enum ErrorsCodeEnum
     NOT_FOUND("04","404","Servicio no encontrado"),
     METHOD_NOT_ALLOWED("05","405","Servicio deshabilitado"),
     INTERNAL_SERVER_ERROR("06","500","Error en el servidor"),
-    BAD_GATEWAY("07","502","Respuesta in\u00e1lida\""),
+    BAD_GATEWAY("07","502","Respuesta inv\u00e1lida\""),
     SERVICE_UNAVAILABLE("08","503","Servidor no disponible");
 
     private String code;

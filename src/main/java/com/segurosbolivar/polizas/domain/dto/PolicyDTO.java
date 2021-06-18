@@ -12,4 +12,5 @@ import java.util.List;
 public class PolicyDTO extends BaseDTO implements Serializable
 {
     List policys;
+    String status;
 }
