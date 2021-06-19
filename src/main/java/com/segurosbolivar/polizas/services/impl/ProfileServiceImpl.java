@@ -34,6 +34,8 @@ public class ProfileServiceImpl implements ProfileService
     private static final String AUTHORIZATION        = "authorization";
     @Value("${endPointProfile}")
     private String endPointProfile;
+    @Value("${endPointProfilePath}")
+    private String endPointProfilePath;
 
     private static final Logger LOG                  = LoggerFactory.getLogger(ProfileServiceImpl.class);
 
@@ -45,10 +47,8 @@ public class ProfileServiceImpl implements ProfileService
 
         LOG.info("URL   ".concat(endPointProfile));
         LOG.info("TOKEN ".concat(token));
-        System.out.println("URL   ".concat(endPointProfile));
-        System.out.println("TOKEN ".concat(token));
             var response = getWebClient().post().
-                    uri(endPointProfile).
+                    uri(endPointProfile.concat(endPointProfilePath)).
                     //header(AUTHORIZATION, token).
                     body(BodyInserters.fromValue(token)).
                     retrieve().bodyToMono(ResponseDTO.class).block();
