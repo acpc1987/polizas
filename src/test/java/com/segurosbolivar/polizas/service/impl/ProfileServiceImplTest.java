@@ -35,7 +35,8 @@ class ProfileServiceImplTest
     {
         profileService = Mockito.spy(new ProfileServiceImpl());
         webClient      = WebClient.builder().exchangeFunction(exchangeFunction).build();
-        ReflectionTestUtils.setField(profileService, "endPointProfile", "/");
+        ReflectionTestUtils.setField(profileService, "endPointProfile", "/a");
+        ReflectionTestUtils.setField(profileService, "endPointProfilePath", "/b");
     }
 
     @org.junit.jupiter.api.Test
