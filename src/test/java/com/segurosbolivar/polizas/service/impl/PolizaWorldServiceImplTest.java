@@ -46,6 +46,8 @@ class PolizaWorldServiceImplTest {
         ReflectionTestUtils.setField(polizaWorldService, "endPointPlates", "/platesEndPoint");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasApiKey", "/polizasApiKey");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPlatesApiKey", "/platesApiKey");
+        ReflectionTestUtils.setField(polizaWorldService, "pathPlate", "/");
+        ReflectionTestUtils.setField(polizaWorldService, "pathPolicy", "/");
 
     }
 
@@ -79,6 +81,7 @@ class PolizaWorldServiceImplTest {
                                 "        \"riesgos\": [\n" +
                                 "          {\n" +
                                 "            \"nombreRiesgo\": \"HTU578\",\n" +
+                                "            \"identificacionRiesgo\": \"HTU578\",\n" +
                                 "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n" +
                                 "            \"polizas\": [\n" +
                                 "              {\n" +
