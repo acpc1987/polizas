@@ -109,7 +109,7 @@ public class PolizasController
         }
     }
 
-    @GetMapping(value = {"info/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = {"consultaPolizasClienteMock/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@PathVariable(value = "documentType")  String documentType,
