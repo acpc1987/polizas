@@ -91,7 +91,7 @@ public class PolizasController
         this.profileService     =  profileService;
     }
 
-    @GetMapping(value = "info/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = "consultaPolizasCliente/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token){
@@ -109,7 +109,7 @@ public class PolizasController
         }
     }
 
-    @GetMapping(value = {"consultaPolizasCliente/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = {"consultaPolizasClienteMock/{documentType}/{documentId}"}, produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasMock(@PathVariable(value = "documentType")  String documentType,
