@@ -34,6 +34,17 @@ public class ResponseBuilderCommonsAPI extends ResponseBuilderDTO {
     public void buildResponseDTO(BaseDTO responseObject)
     {
         PolicyDTO policyDTO = (PolicyDTO) responseObject;
-        buildResponseDTO(policyDTO.getStatus(), ERROR_MESSAGE,responseObject);
+        ResponseDTO<ArrayList> responseDTO = new ResponseDTO<>();
+        if(policyDTO.getPolicys().isEmpty())
+        {
+            responseDTO.addError(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(),
+                    ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription()));
+            setResponseDTO(responseDTO);
+        }
+        else
+        {
+            responseDTO.setBody((ArrayList) policyDTO.getPolicys());
+            setResponseDTO(responseDTO);
+        }
     }
 }
