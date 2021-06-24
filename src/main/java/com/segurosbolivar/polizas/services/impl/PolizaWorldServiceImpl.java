@@ -84,8 +84,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
                         polizas.forEach((polizasMap)->
                                 {
                                     var polizaMap         = (LinkedHashMap) polizasMap;
-                                    LOG.info("polizaMap ".concat(String.valueOf(polizaMap)));
-                                    LOG.info("polizaMap.get(".concat(MOBILITY_PLATE_KEY).concat(") ").concat(String.valueOf(polizaMap.get(MOBILITY_PLATE_KEY))));
                                     polizaMap.putAll(getInfoPlate(String.valueOf(polizaMap.get(MOBILITY_PLATE_KEY))));
                                     //polizaMap.putAll(getInfoPlate("HTU578"));
                                     LOG.info(String.valueOf(polizasMap));
@@ -116,8 +114,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
 
     public LinkedHashMap getInfoPlate(String plate)
     {
-        LOG.info("plate ".concat(" * " + plate));
-        LOG.info("url   ".concat(" * " + endPointPlates.concat(pathPlate).concat("/".concat(plate))));
         String urlRequest = endPointPlates.concat(pathPlate).concat("/".concat(plate));
         var response = getWebClient().get().uri(urlRequest).
                 header(API_KEY, endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
