@@ -114,6 +114,8 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
 
     public LinkedHashMap getInfoPlate(String plate)
     {
+        LOG.info(">>> ".concat(plate));
+        LOG.info(">>> ".concat(endPointPlates.concat(pathPlate).concat("/".concat(plate)));
         String urlRequest = endPointPlates.concat(pathPlate).concat("/".concat(plate));
         var response = getWebClient().get().uri(urlRequest).
                 header(API_KEY, endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
