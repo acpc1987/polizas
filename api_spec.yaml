@@ -8,23 +8,13 @@ servers:
       basePath:
         default: /
 paths:
-  '/polizas/consultaPolizasCliente/{documentType}/{documentId}':
+  '/polizas/consultaPolizasCliente':
     get:
       operationId: tipo documento
       parameters:
         - name: "Authorization"
           in: "header"
           required: true
-        - name: documentType
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: documentId
-          in: path
-          required: true
-          schema:
-            type: string
       responses:
         '200':
           description: 200 response
@@ -40,7 +30,7 @@ paths:
         - {authorizerName}: []
       x-amazon-apigateway-integration:
         type: "http"
-        uri: '{uri}/consultaPolizasCliente/{documentType}/{documentId}'
+        uri: '{uri}/consultaPolizasCliente'
         httpMethod: GET
         responses:
           default:
@@ -48,8 +38,6 @@ paths:
             responseParameters:
               method.response.header.Access-Control-Allow-Origin: "'*'"
         requestParameters:
-          integration.request.path.documentType: "method.request.path.documentType"
-          integration.request.path.documentId: "method.request.path.documentId"
           integration.request.header.Authorization: "method.request.header.Authorization"
         passthroughBehavior: "when_no_match"
         connectionType: "VPC_LINK"
@@ -58,17 +46,7 @@ paths:
       parameters:
         - name: "Authorization"
           in: "header"
-          required: true        -
-        - name: "documentType"
-          in: "path"
           required: true
-          schema:
-            type: "string"
-        - name: "documentId"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
 
       responses:
         "200":

@@ -51,7 +51,7 @@ class PolizasControllerTest
     {
         Mockito.when(polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID)).thenReturn(new ResponseDTO<>());
         Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizas(DOCUMENT_TYPE, DOCUMENT_ID, TOKEN_TEST);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizas(TOKEN_TEST);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     }
 
@@ -72,7 +72,7 @@ class PolizasControllerTest
     void whenGetPolizas_thenResponseFailReturn() throws Exception
     {
         Mockito.when(polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID)).thenThrow(RuntimeException.class);
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getPolizas(DOCUMENT_TYPE, DOCUMENT_ID, TOKEN_TEST);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getPolizas(TOKEN_TEST);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
     }
 
