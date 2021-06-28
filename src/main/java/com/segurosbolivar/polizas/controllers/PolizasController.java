@@ -91,10 +91,10 @@ public class PolizasController
         this.profileService     =  profileService;
     }
 
-    @GetMapping(value = "consultaPolizasCliente/{documentType}/{documentId}", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(value = "consultaPolizasCliente", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@PathVariable(value = "documentType")  String documentType, @PathVariable(value = "documentId") String documentId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token){
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@RequestHeader(HttpHeaders.AUTHORIZATION) String token){
         LOG.info("PolizasController URL   ".concat(token));
         try
         {
