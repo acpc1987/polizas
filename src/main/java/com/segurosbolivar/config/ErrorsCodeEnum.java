@@ -11,6 +11,7 @@ import lombok.Getter;
  * ---------------------------
  * Autor              Fecha          Modificacion
  * DREAMCODE         04/06/2021      Creaci\u00f3n
+ * DREAMCODE         07/15/2021      Adici\u00f3n m\u00e9todo getErrorsCodeEnum
  * -----------------  -------------- ----------------------------
  */
 @Getter
@@ -34,5 +35,17 @@ public enum ErrorsCodeEnum
         this.code          = code;
         this.codeErrorHttp = codeErrorHttp;
         this.description   = description;
+    }
+
+    public static ErrorsCodeEnum getErrorsCodeEnum(String codeErrorHttp)
+    {
+        for(ErrorsCodeEnum errorsCodeEnum: ErrorsCodeEnum.values())
+        {
+            if(errorsCodeEnum.getCodeErrorHttp().equals(codeErrorHttp))
+            {
+                return errorsCodeEnum;
+            }
+        }
+        return null;
     }
 }
