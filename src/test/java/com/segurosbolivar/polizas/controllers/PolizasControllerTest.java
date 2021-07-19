@@ -56,24 +56,11 @@ class PolizasControllerTest
     }
 
     @Test
-    void whenGetPolizasMoc_thenResponseOkReturn() throws Exception
-    {
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityOne = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID, TOKEN_TEST);
-        assertEquals(HttpStatus.OK, responseEntityOne.getStatusCode());
-
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityTwo = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID_ONE,  TOKEN_TEST);
-        assertEquals(HttpStatus.OK, responseEntityTwo.getStatusCode());
-
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityThree = polizasController.getPolizasMock(DOCUMENT_TYPE, DOCUMENT_ID_TWO, TOKEN_TEST);
-        assertEquals(HttpStatus.OK, responseEntityThree.getStatusCode());
-    }
-
-    @Test
     void whenGetPolizas_thenResponseFailReturn() throws Exception
     {
         Mockito.when(polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID)).thenThrow(RuntimeException.class);
         ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getPolizas(TOKEN_TEST);
-        assertEquals(HttpStatus.OK, responseEntityBadRequest.getStatusCode());
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
     }
 
 }
