@@ -123,4 +123,21 @@ class PolizaWorldServiceImplTest {
         Assert.assertTrue(response.containsKey("linea"));
     }
 
+    @org.junit.jupiter.api.Test
+    void whenGetPolizasThenReturnFailPolizasByCLient()
+    {
+        Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(RuntimeException.class);
+        var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
+        Assert.assertTrue(responseFailOne.isHasErrors());
+    }
+
+    @org.junit.jupiter.api.Test
+    void whenGetPolizasThenReturnFailWebClientPolizasByCLient()
+    {
+        Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(new org.springframework.web.reactive.function.
+                client.WebClientResponseException(500, "Server exception", null, null, null));
+        var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
+        Assert.assertTrue(responseFailOne.isHasErrors());
+    }
+
 }
