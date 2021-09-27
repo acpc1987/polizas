@@ -55,7 +55,7 @@ public class PolizasController
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@RequestHeader(HttpHeaders.AUTHORIZATION) String token){
-        LOG.info("PolizasController URL   ".concat(token));
+        LOG.info("PolizasController URL {}", token);
         try
         {
             UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
