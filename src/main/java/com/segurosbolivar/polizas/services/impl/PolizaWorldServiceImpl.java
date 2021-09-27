@@ -86,13 +86,13 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
                                     var polizaMap         = (LinkedHashMap) polizasMap;
                                     polizaMap.putAll(getInfoPlate(String.valueOf(polizaMap.get(MOBILITY_PLATE_KEY))));
                                     //polizaMap.putAll(getInfoPlate("HTU578"));
-                                    LOG.info(String.valueOf(polizasMap));
+                                    LOG.info("Info: {}", String.valueOf(polizasMap));
                                 }
                         );
                     });
                 }
             });
-            LOG.info(String.valueOf(response));
+            LOG.info("Info: {}", String.valueOf(response));
             policyDTO.setPolicys(response);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
