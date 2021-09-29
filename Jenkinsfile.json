@@ -34,7 +34,7 @@
         "repositoryImage": "989522218239.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "prod": {
-        "cluster": "app-bc-prod-ecs-clusters",
+        "cluster": "app-bc-prod-ecs-cluster",
         "serviceName": "app-bc-polizas-ms-service",
         "securityGroups": "sg-03d00227d2fec3e73",
         "subnets": "subnet-0e6915eb0c06a15c9,subnet-0d4fdec7c41390774,subnet-08a8dc24d9d011c9f",
