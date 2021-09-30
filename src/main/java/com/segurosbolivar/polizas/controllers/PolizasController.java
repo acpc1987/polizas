@@ -1,0 +1,71 @@
+package com.segurosbolivar.polizas.controllers;
+
+
+import com.segurosbolivar.PolizasServiceApplication;
+import com.segurosbolivar.config.ErrorsCodeEnum;
+import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
+import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.services.PolizaWorldService;
+import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
+import io.swagger.annotations.ApiOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/**
+ * PolizasController <br>
+ *
+ * @author DREAMCODE <br>
+ *
+ * @date 27/05/2021
+ * @version 1.0
+ */
+@CrossOrigin(origins = "*", allowedHeaders = "*", methods= {RequestMethod.GET,RequestMethod.POST,RequestMethod.DELETE,RequestMethod.OPTIONS,RequestMethod.HEAD,RequestMethod.PUT,RequestMethod.PATCH})
+@RestController
+@RequestMapping(PolizasServiceApplication.PATH_SERVICE)
+public class PolizasController
+{
+    private static final Logger LOG = LoggerFactory.getLogger(PolizasController.class);
+
+    private static final String ERROR_BOLIVAR_CONMIGO_MESSAGE = "Error en el servicio PolizaWorldService: %s";
+
+    ProfileServiceImpl profileService;
+    PolizaWorldService polizaWorldService;
+
+    @Autowired
+    public PolizasController(PolizaWorldService polizaWorldService, ProfileServiceImpl profileService){
+        this.polizaWorldService = polizaWorldService;
+        this.profileService     =  profileService;
+    }
+
+    @ApiOperation(value = "M\u00e9todo que retorna la inforamci\u00f3n de polizas de un usuario", response = ResponseEntity.class)
+    @GetMapping(value = "consultaPolizasCliente", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @ResponseStatus(value = HttpStatus.OK)
+    @ResponseBody
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizas(@RequestHeader(HttpHeaders.AUTHORIZATION) String token){
+        LOG.info("PolizasController URL {}", token);
+        try
+        {
+            UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
+            return new ResponseEntity<>(polizaWorldService.getPolizasBolivarWorlds(userBasicInfoDTO.getDocumentType(), userBasicInfoDTO.getDocument()), HttpStatus.OK);
+        }
+        catch(Exception err)
+        {
+            LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_MESSAGE, err));
+            return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())) ,
+                    null, true), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+}
