@@ -11,7 +11,6 @@ import java.util.List;
 @Setter
 public class PolicyDTO extends BaseDTO implements Serializable
 {
-    private static final long serialVersionUID = 1905122041950251207L;
-    private List policys;
-    private String status;
+    List policys;
+    String status;
 }
