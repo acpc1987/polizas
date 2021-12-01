@@ -70,30 +70,35 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
                     uri(finalUri).
                     header(API_KEY, endPointPolizasApiKey).
                     retrieve().bodyToMono(ArrayList.class).block();
-
-            response.forEach((map)->
+            if(response != null)
             {
-                var world = (LinkedHashMap) map;
-                if(world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD))
+
+                response.forEach((map)->
                 {
-                    ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
-                    mobileSubWorld.forEach((subMap)->
+                    var world = (LinkedHashMap) map;
+                    if(world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD))
                     {
-                        var mobiltyWorld = (LinkedHashMap) subMap;
-                        var polizas = (ArrayList) mobiltyWorld.get(MOBILITY_POLIZA_KEY);
-                        polizas.forEach((polizasMap)->
-                                {
-                                    var polizaMap         = (LinkedHashMap) polizasMap;
-                                    polizaMap.putAll(getInfoPlate(String.valueOf(polizaMap.get(MOBILITY_PLATE_KEY))));
-                                    //polizaMap.putAll(getInfoPlate("HTU578"));
-                                    LOG.info("Info: {}", String.valueOf(polizasMap));
-                                }
-                        );
-                    });
-                }
-            });
-            LOG.info("Info: {}", String.valueOf(response));
-            policyDTO.setPolicys(response);
+                        ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
+                        mobileSubWorld.forEach((subMap)->
+                        {
+                            var mobiltyWorld = (LinkedHashMap) subMap;
+                            var polizas = (ArrayList) mobiltyWorld.get(MOBILITY_POLIZA_KEY);
+                            polizas.forEach((polizasMap)->
+                                    {
+                                        var polizaMap         = (LinkedHashMap) polizasMap;
+                                        var infoPlate = getInfoPlate(String.valueOf(polizaMap.get(MOBILITY_PLATE_KEY)));
+                                        if(infoPlate != null) {
+                                            polizaMap.putAll(infoPlate);
+                                            LOG.info("Info: {}", String.valueOf(polizasMap));
+                                        }
+                                    }
+                            );
+                        });
+                    }
+                });
+                LOG.info("Info: {}", String.valueOf(response));
+                policyDTO.setPolicys(response);
+            }
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
         catch(org.springframework.web.reactive.function.client.WebClientResponseException err)
@@ -118,7 +123,9 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
         var response = getWebClient().get().uri(urlRequest).
                 header(API_KEY, endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
         LinkedHashMap<String, String> responsePlate = (LinkedHashMap) response.get("data");
-        responsePlate.remove(PLATE_KEY);
+        if(responsePlate != null) {
+            responsePlate.remove(PLATE_KEY);
+        }
         return responsePlate;
     }
 
