@@ -37,7 +37,7 @@ public class ResponseBuilderCommonsAPI extends ResponseBuilderDTO {
         ResponseDTO<ArrayList> responseDTO = new ResponseDTO<>();
         if(policyDTO.getPolicys() == null)
         {
-            responseDTO.setBody(new ArrayList());
+            responseDTO.setBody(new ArrayList<String>());
             setResponseDTO(responseDTO);
         }
         else if(policyDTO.getPolicys().isEmpty())
