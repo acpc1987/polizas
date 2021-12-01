@@ -102,6 +102,44 @@ class PolizaWorldServiceImplTest {
     }
 
     @org.junit.jupiter.api.Test
+    void whenGetPolizasThenReturnPolizasByCLientWitoutPlateInfo()
+    {
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        Mockito.doReturn(null).when(polizaWorldService).getInfoPlate(PLATE_TEST);
+        Mockito.when(exchangeFunction.exchange
+                (Mockito.any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body("[\n" +
+                                "  {\n" +
+                                "    \"nombreMundo\": \"VEHICULOS\",\n" +
+                                "    \"subMundos\": [\n" +
+                                "      {\n" +
+                                "        \"nombreSubMundo\": \"VEHICULOS\",\n" +
+                                "        \"riesgos\": [\n" +
+                                "          {\n" +
+                                "            \"nombreRiesgo\": \"HTU578\",\n" +
+                                "            \"identificacionRiesgo\": \"HTU578\",\n" +
+                                "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n" +
+                                "            \"polizas\": [\n" +
+                                "              {\n" +
+                                "                \"codCia\": 3,\n" +
+                                "                \"codSecc\": \"1\",\n" +
+                                "                \"nombreSecc\": \"AUTOMOVILES\"\n" +
+                                "              }\n" +
+                                "            ]\n" +
+                                "          }\n" +
+                                "        ]\n" +
+                                "      }\n" +
+                                "    ]\n" +
+                                "  }\n" +
+                                "]")
+                        .build()));
+        var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
+        Assert.assertFalse(response.isHasErrors());
+    }
+
+    @org.junit.jupiter.api.Test
     void whenGetPlate_thenReturnPlateByCLient(){
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         Mockito.when(exchangeFunction.exchange
@@ -124,6 +162,24 @@ class PolizaWorldServiceImplTest {
     }
 
     @org.junit.jupiter.api.Test
+    void whenGetPlate_thenReturnEmptyPlateByCLient(){
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        Mockito.when(exchangeFunction.exchange
+                (Mockito.any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body("{\n" +
+                                "    \"dataHeader\": {\n" +
+                                "        \"code\": 200,\n" +
+                                "        \"status\": \"Success\"    },\n" +
+                                "    \"data\": null\n" +
+                                "}")
+                        .build()));
+        var response = polizaWorldService.getInfoPlate(PLATE_TEST);
+        Assert.assertNull(response);
+    }
+
+    @org.junit.jupiter.api.Test
     void whenGetPolizasThenReturnFailPolizasByCLient()
     {
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(RuntimeException.class);
@@ -138,6 +194,19 @@ class PolizaWorldServiceImplTest {
                 client.WebClientResponseException(500, "Server exception", null, null, null));
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertTrue(responseFailOne.isHasErrors());
+    }
+
+    @org.junit.jupiter.api.Test
+    void whenGetPolizasThenReturnEmptyWebClientPolizasByCLient()
+    {
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        Mockito.when(exchangeFunction.exchange
+                (Mockito.any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .build()));
+        var responseEmpty = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
+        Assert.assertTrue(responseEmpty.getBody() != null);
     }
 
 }
