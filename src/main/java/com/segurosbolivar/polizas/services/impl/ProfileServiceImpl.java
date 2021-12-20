@@ -3,8 +3,8 @@ package com.segurosbolivar.polizas.services.impl;
 import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.services.ProfileService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
@@ -37,7 +37,7 @@ public class ProfileServiceImpl implements ProfileService
     @Value("${endPointProfilePath}")
     private String endPointProfilePath;
 
-    private static final Logger LOG                  = LoggerFactory.getLogger(ProfileServiceImpl.class);
+    private static final Logger LOG                  = LogManager.getLogger(ProfileServiceImpl.class);
 
     @Override
     public UserBasicInfoDTO getProfileInfoFromToken(String token)

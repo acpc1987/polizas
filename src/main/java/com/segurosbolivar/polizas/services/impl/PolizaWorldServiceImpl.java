@@ -4,8 +4,8 @@ import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.PolicyDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
@@ -57,7 +57,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
     private static final String API_KEY              = "x-api-key";
     private static final String PLATE_KEY            = "placa";
 
-    private static final Logger LOG                  = LoggerFactory.getLogger(PolizaWorldServiceImpl.class);
+    private static final Logger LOG                  = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     @Override
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document)
