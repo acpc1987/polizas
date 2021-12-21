@@ -10,8 +10,8 @@ import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
 import io.swagger.annotations.ApiOperation;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -19,10 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
 
 /**
  * PolizasController <br>
@@ -37,7 +34,7 @@ import java.util.List;
 @RequestMapping(PolizasServiceApplication.PATH_SERVICE)
 public class PolizasController
 {
-    private static final Logger LOG = LoggerFactory.getLogger(PolizasController.class);
+    private static final Logger LOG = LogManager.getLogger(PolizasController.class);
 
     private static final String ERROR_BOLIVAR_CONMIGO_MESSAGE = "Error en el servicio PolizaWorldService: %s";
 
