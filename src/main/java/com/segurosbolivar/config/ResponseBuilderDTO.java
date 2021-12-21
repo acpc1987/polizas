@@ -3,8 +3,8 @@ package com.segurosbolivar.config;
 import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * <br>ResponseBuilderDTO.<br/>
@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 public abstract class ResponseBuilderDTO<t extends ResponseDTO<BaseDTO>>
 {
     private ResponseDTO<BaseDTO> responseDTO;
-    private static final Logger LOG           = LoggerFactory.getLogger(ResponseBuilderDTO.class);
+    private static final Logger LOG           = LogManager.getLogger(ResponseBuilderDTO.class);
     private static final String ERROR_MESSAGE = "Error consultando en sistema Comunes";
 
     /**
