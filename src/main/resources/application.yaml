@@ -18,3 +18,8 @@ polizasServicesPath: polizas/mundos
 
 endPointProfile: ${BC_ALB_URL:http://app-bc-dev-nlb-7cee290bdfbf79e1.elb.us-east-1.amazonaws.com/profile-service/profile/api/V1.0.0}
 endPointProfilePath: /profile-service/profile/api/V1.0.0/security/userByToken
+
+#redis
+redis.prefix: trn
+redis.port: 6379
+aws.conexion.redis: ${BC_REDIS_URL:app-bc-dev-redis.vxyfk7.ng.0001.use1.cache.amazonaws.com}
