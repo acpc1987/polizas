@@ -8,6 +8,7 @@ import com.segurosbolivar.polizas.services.PolizaWorldService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -60,6 +61,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
 
     private static final Logger LOG                  = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
+    @Cacheable(value = "polizas:getPolizasWorld", cacheManager = "cacheManagerOneDay")
     @Override
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document)
     {
