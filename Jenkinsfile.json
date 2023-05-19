@@ -24,8 +24,8 @@
     "stage": {
         "cluster": "app-bc-stage-ecs-cluster",
         "serviceName": "app-bc-polizas-ms-service",
-        "securityGroups": "sg-0f8d65b510595d44f",
-        "subnets": "subnet-01ef4be25be4f4b8b,subnet-0996c33c57e9fe4b1,subnet-01a14199033931d52",
+        "securityGroups": "sg-04900762487974044",
+        "subnets": "subnet-0b3111957a1ed234e,subnet-031d729a2c6af3b39,subnet-0e4a6d59f50459966",
         "assignPublicIp": "ENABLED",
         "taskDefinition": "app-bc-polizas-ms-family",
         "launchType": "FARGATE",
@@ -66,12 +66,12 @@
       "vpc_link" : "av17pb"
     },
     "stage": {
-      "basePath": "http://app-bc-stage-nlb-9a7a5777fd810728.elb.us-east-1.amazonaws.com/{basePath}",
-      "uri": "http://app-bc-stage-nlb-9a7a5777fd810728.elb.us-east-1.amazonaws.com/polizas-service/api/V1.0.0",
+      "basePath": "http://app-bc-stage-nlb-750f11bfc7ed9632.elb.us-east-1.amazonaws.com/{basePath}",
+      "uri": "http://app-bc-stage-nlb-750f11bfc7ed9632.elb.us-east-1.amazonaws.com/polizas-service/api/V1.0.0",
       "authorizer": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:989522218239:function:app-bc-stage-authorizer/invocations",
       "authorizerName": "app-bc-lambda-authorizer",
       "authorizerCredentials": "arn:aws:iam::989522218239:role/app-bc-stage-role-apigateway",
-      "vpc_link" : "hj65qh"
+      "vpc_link" : "anm09z"
     },
     "prod": {
       "basePath": "http://app-bc-prod-nlb-7df8411b21d9e829.elb.us-east-1.amazonaws.com/{basePath}",

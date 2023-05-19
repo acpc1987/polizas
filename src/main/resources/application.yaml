@@ -16,5 +16,5 @@ vehiculoServiceUrlApiKey: ${COM_SEGURO_VEHICULO_SERVICE_API_KEY:2d5cW2KWsp3se7Sk
 vehiculoServicePath: vehiculos
 polizasServicesPath: polizas/mundos
 
-endPointProfile: ${BC_ALB_URL:http://app-bc-dev-nlb-db0e9e935ea12d1f.elb.us-east-1.amazonaws.com/profile-service/profile/api/V1.0.0}
+endPointProfile: ${BC_ALB_URL:http://internal-app-bc-dev-alb-1536664080.us-east-1.elb.amazonaws.com/profile-service/profile/api/V1.0.0}
 endPointProfilePath: /profile-service/profile/api/V1.0.0/security/userByToken
