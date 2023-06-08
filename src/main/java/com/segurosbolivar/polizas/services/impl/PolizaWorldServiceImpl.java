@@ -61,7 +61,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
     private static final String CONDITION_NULL = "#result == null";
     private static final Logger LOG                  = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
-    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "cacheManagerOneDay", key = "{#documentType,#document}")
     @Override
     @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}",
             unless = CONDITION_NULL)
