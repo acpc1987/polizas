@@ -16,5 +16,20 @@ vehiculoServiceUrlApiKey: ${COM_SEGURO_VEHICULO_SERVICE_API_KEY:2d5cW2KWsp3se7Sk
 vehiculoServicePath: vehiculos
 polizasServicesPath: polizas/mundos
 
+#redis
+amazon:
+  aws:
+    redis:
+      conexion: ${BC_REDIS_URL:app-bc-dev-redis.vxyfk7.ng.0001.use1.cache.amazonaws.com}
+      prefix: mov
+      port: 6379
+
+spring:
+  data:
+    mongodb:
+      uri: ${BC_MONGODB_URL:mongodb+srv://bolivarconmigo:bolivarconmigo@cluster0.wgwtk.mongodb.net/dev-bolivarconmigo?retryWrites=true&w=majority}
+  application:
+    name: polizas-ms
+
 endPointProfile: ${BC_ALB_URL:http://app-bc-dev-nlb-db0e9e935ea12d1f.elb.us-east-1.amazonaws.com/profile-service/profile/api/V1.0.0}
 endPointProfilePath: /profile-service/profile/api/V1.0.0/security/userByToken

@@ -7,6 +7,7 @@ import com.segurosbolivar.polizas.services.PolizaWorldService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -56,10 +57,12 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
     private static final String MOBILITY_PLATE_KEY   = "identificacionRiesgo";
     private static final String API_KEY              = "x-api-key";
     private static final String PLATE_KEY            = "placa";
-
+    private static final String CONDITION_NULL = "#result == null";
     private static final Logger LOG                  = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     @Override
+    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}",
+            unless = CONDITION_NULL)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document)
     {
         String finalUri = endPointPolizas.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
