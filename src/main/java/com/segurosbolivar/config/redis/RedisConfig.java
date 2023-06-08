@@ -65,11 +65,9 @@ public class RedisConfig {
 
         Duration expiration;
         if(result.isEmpty()){
-            System.out.println("ddfdfdf");
             expiration = Duration.ofMinutes(720);
         }
         else {
-            System.out.println("ddfdfdf "+result.get().getTime());
             expiration = Duration.ofMinutes(result.get().getTime());
         }
         return RedisCacheManager.builder(redisConnectionFactory)
