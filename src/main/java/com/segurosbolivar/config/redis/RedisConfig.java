@@ -63,14 +63,16 @@ public class RedisConfig {
     public CacheManager cacheManagerMovilidadCore(RedisConnectionFactory redisConnectionFactory){
         Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName("getCachePolizas");
 
-        Duration expiration;
-        if(result.isEmpty()){
-            expiration = Duration.ofMinutes(720);
-        }
-        else {
-            expiration = Duration.ofMinutes(result.get().getTime());
-        }
+        Duration expiration = getExpirationDuration();
         return RedisCacheManager.builder(redisConnectionFactory)
                 .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig().prefixCacheNameWith(redisPrefix).entryTtl(expiration)).build();
+    }
+    private Duration getExpirationDuration() {
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName("getCachePolizas");
+        if (result.isEmpty()) {
+            return Duration.ofMinutes(720);
+        } else {
+            return Duration.ofMinutes(result.get().getTime());
+        }
     }
 }
