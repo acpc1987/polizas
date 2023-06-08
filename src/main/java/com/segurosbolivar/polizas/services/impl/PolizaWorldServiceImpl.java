@@ -58,11 +58,13 @@ public class PolizaWorldServiceImpl implements PolizaWorldService
     private static final String MOBILITY_PLATE_KEY   = "identificacionRiesgo";
     private static final String API_KEY              = "x-api-key";
     private static final String PLATE_KEY            = "placa";
-
+    private static final String CONDITION_NULL = "#result == null";
     private static final Logger LOG                  = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "cacheManagerOneDay", key = "{#documentType,#document}")
     @Override
+    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}",
+            unless = CONDITION_NULL)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document)
     {
         LOG.info("Entró a la implementación del servicio consultar polizas");
