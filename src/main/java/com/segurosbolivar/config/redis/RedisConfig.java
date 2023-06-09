@@ -1,6 +1,7 @@
 package com.segurosbolivar.config.redis;
 
-
+import com.segurosbolivar.polizas.domain.dto.model.RedisTimeEntity;
+import com.segurosbolivar.polizas.repository.RedisTimeRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -17,18 +18,23 @@ import org.springframework.data.redis.repository.configuration.EnableRedisReposi
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
+import java.util.Optional;
 
 @Configuration
 @EnableRedisRepositories
 @EnableCaching
 public class RedisConfig {
 
-    @Value("${aws.conexion.redis}")
+    @Value("${amazon.aws.redis.conexion}")
     private String redisHostName;
-    @Value("${redis.prefix}")
+    @Value("${amazon.aws.redis.prefix}")
     private String redisPrefix;
-    @Value("${redis.port}")
+    @Value("${amazon.aws.redis.port}")
     private String redisPort;
+    private RedisTimeRepository redisTimeRepository;
+    public RedisConfig(RedisTimeRepository redisTimeRepository){
+        this.redisTimeRepository = redisTimeRepository;
+    }
     @Bean
     public JedisConnectionFactory connectionFactory(){
 
@@ -53,10 +59,23 @@ public class RedisConfig {
         return RedisCacheManager.builder(redisConnectionFactory).cacheDefaults(RedisCacheConfiguration.defaultCacheConfig().prefixCacheNameWith("hogar")).build();
     }
 
-    @Bean(name = "cacheManagerOneDay")
-    public CacheManager cacheManagerOneDay(RedisConnectionFactory redisConnectionFactory){
-        Duration expiration = Duration.ofDays(1);
+    @Bean(name = "getCachePolizas")
+    public CacheManager cacheManagerPolizas(RedisConnectionFactory redisConnectionFactory){
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName("getCachePolizas");
+
+        Duration expiration = getExpirationDuration();
         return RedisCacheManager.builder(redisConnectionFactory)
-                .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig().prefixCacheNameWith(redisPrefix).entryTtl(expiration)).build();
+                .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig()
+                        .prefixCacheNameWith(redisPrefix)
+                        .entryTtl(expiration))
+                .build();
+    }
+    private Duration getExpirationDuration() {
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName("getCachePolizas");
+        if (result.isEmpty()) {
+            return Duration.ofMinutes(720);
+        } else {
+            return Duration.ofMinutes(result.get().getTime());
+        }
     }
 }
