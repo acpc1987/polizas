@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import java.util.Map;
 
 /**
  * <br>PolizaWorldServiceImpl.<br/>
@@ -92,9 +91,14 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                 response.forEach(map
                         -> {
                     var world = (LinkedHashMap) map;
-                    this.validateResponse(world);
+                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
+                        LOG.info("Encontro poliza de movilidad");
+
+                        this.validateResponse(world);
+
+                    }
                 });
-                
+
                 LOG.info("Respuesta validada: {}", String.valueOf(response));
                 policyDTO.setPolicys(response);
             }
@@ -113,41 +117,37 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     }
 
     public void validateResponse(LinkedHashMap world) {
-        if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
-            LOG.info("Encontro poliza de movilidad");
-            ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
-            mobileSubWorld.forEach(subMap
+
+        ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
+        mobileSubWorld.forEach(subMap
+                -> {
+            var mobiltyWorld = (LinkedHashMap) subMap;
+
+            var riesgos = (ArrayList) mobiltyWorld.get(MOBILITY_RIESGO_KEY);
+            riesgos.forEach(riesgosMap
                     -> {
-                var mobiltyWorld = (LinkedHashMap) subMap;
 
-                var riesgos = (ArrayList) mobiltyWorld.get(MOBILITY_RIESGO_KEY);
-                riesgos.forEach(riesgosMap
+                var riesgoMap = (LinkedHashMap) riesgosMap;
+                var infoPlate = getInfoPlate(String.valueOf(riesgoMap.get(MOBILITY_PLATE_KEY)));
+                if (infoPlate != null) {
+                    riesgoMap.putAll(infoPlate);
+                    LOG.info("Parametros de riesgo: {}", String.valueOf(riesgosMap));
+                }
+
+                var polizas = (ArrayList) riesgoMap.get(MOBILITY_POLIZA_KEY);
+                polizas.forEach(polizasMap
                         -> {
-
-                    var riesgoMap = (LinkedHashMap) riesgosMap;
-                    var infoPlate = getInfoPlate(String.valueOf(riesgoMap.get(MOBILITY_PLATE_KEY)));
-                    if (infoPlate != null) {
-                        riesgoMap.putAll(infoPlate);
-                        LOG.info("Parametros de riesgo: {}", String.valueOf(riesgosMap));
+                    var polizaMap = (LinkedHashMap) polizasMap;
+                    String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
+                    if (!subProductCode.equals("null")) {
+                        validateSubProduct(subProductCode,polizaMap);
+                        LOG.info("Parametros de póliza: {}", String.valueOf(polizasMap));
                     }
-
-                    var polizas = (ArrayList) riesgoMap.get(MOBILITY_POLIZA_KEY);
-                    polizas.forEach(polizasMap
-                            -> {
-                        var polizaMap = (Map) polizasMap;
-                        String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
-                        if (!subProductCode.equals("null")) {
-                            var infoProduct = validateSubProduct(subProductCode);
-                            if (infoProduct != null) {
-                                polizaMap.putAll(infoProduct);
-                                LOG.info("Parametros de póliza: {}", String.valueOf(polizasMap));
-                            }
-                        }
-                    });
-
                 });
+
             });
-        }
+        });
+
     }
 
     public LinkedHashMap getInfoPlate(String plate) {
@@ -174,7 +174,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return bcProductRepository.findAll();
     }
 
-    public LinkedHashMap<String, Boolean> validateSubProduct(String subProductCode) {
+    public void validateSubProduct(String subProductCode, LinkedHashMap polizaMap) {
         LOG.info("Entró a validar productos y subproductos de la póliza");
         LOG.info("Trae lista de productos y subproductos de BC");
         List<BcProductEntity> products = listaBcProducts();
@@ -195,8 +195,8 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
             subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
             subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
-        }
-        return subProductInfo;
 
+            polizaMap.putAll(subProductInfo);
+        }
     }
 }
