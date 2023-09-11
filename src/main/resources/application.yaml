@@ -30,10 +30,7 @@ amazon:
 spring:
   data:
     mongodb:
-      uri: ${BC_MONGODB_URL:mongodb+srv://bolivarconmigo:bolivarconmigo@dev-bolivarconmigo.twbkd.mongodb.net/dev-bolivarconmigo?retryWrites=true&w=majority}
+      uri: ${BC_MONGODB_URL:mongodb+srv://bolivarconmigo:bolivarconmigo@cluster0.wgwtk.mongodb.net/dev-bolivarconmigo?retryWrites=true&w=majority}
   application:
     name: polizas-ms
-
-#MongoDB para pruebas locales
-#mongodb+srv://bolivarconmigo:bolivarconmigo@cluster0.wgwtk.mongodb.net/dev-bolivarconmigo?retryWrites=true&w=majority
 
