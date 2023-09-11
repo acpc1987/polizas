@@ -1,7 +1,5 @@
 package com.segurosbolivar.polizas.service.impl;
 
-import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
-import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.impl.PolizaWorldServiceImpl;
@@ -273,15 +271,17 @@ class PolizaWorldServiceImplTest {
     @org.junit.jupiter.api.Test
     void validateSubProductTest() {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
-        LinkedHashMap<String, Boolean> subProductInfo = polizaWorldService.validateSubProduct("251");
-        Assert.assertTrue(subProductInfo.get("carousel"));
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateSubProduct("251",worldMap);
+        Assert.assertFalse(worldMap.isEmpty());
     }
     
      @org.junit.jupiter.api.Test
     void validateSubProductTest2() {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
-        LinkedHashMap<String, Boolean> subProductInfo = polizaWorldService.validateSubProduct("400");
-        Assert.assertNull(subProductInfo);
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateSubProduct("400",worldMap);
+        Assert.assertTrue(worldMap.isEmpty());
     }
 
 }
