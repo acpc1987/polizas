@@ -1,8 +1,9 @@
 package com.segurosbolivar.polizas.service.impl;
 
-import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
-import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
+import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.impl.PolizaWorldServiceImpl;
+import java.util.ArrayList;
 import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.runner.RunWith;
@@ -19,6 +20,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest
@@ -35,10 +37,13 @@ class PolizaWorldServiceImplTest {
     private static final String DOCUMENT_TYPE = "CC";
     private static final String DOCUMENT_ID = "00001";
 
+    BcProductRepository bcProductRepository;
+    List<BcProductEntity> subProductInfo;
+
     @BeforeEach
-    void setUp()
-    {
-        polizaWorldService = Mockito.spy(new PolizaWorldServiceImpl());
+    void setUp() {
+        bcProductRepository = Mockito.mock(BcProductRepository.class);
+        polizaWorldService = Mockito.spy(new PolizaWorldServiceImpl(bcProductRepository));
         webClient = WebClient.builder()
                 .exchangeFunction(exchangeFunction)
                 .build();
@@ -49,164 +54,234 @@ class PolizaWorldServiceImplTest {
         ReflectionTestUtils.setField(polizaWorldService, "pathPlate", "/");
         ReflectionTestUtils.setField(polizaWorldService, "pathPolicy", "/");
 
+        subProductInfo = new ArrayList<>();
+        BcProductEntity bcProductEntity = new BcProductEntity();
+        bcProductEntity.setProductCode("250");
+        bcProductEntity.setProductName("NUEVO PRODUCTO AUTOMOVILES");
+        bcProductEntity.setSubProductCode("251");
+        bcProductEntity.setSubProductName("VEHICULOS BOLIVAR");
+        bcProductEntity.setMcaOfiVirtualProd(true);
+        bcProductEntity.setMcaOfiVirtualSubProd(true);
+        bcProductEntity.setCarousel(true);
+        bcProductEntity.setMyInsurance(true);
+        bcProductEntity.setGreenButton(true);
+        bcProductEntity.setScheduledServices(true);
+        subProductInfo.add(bcProductEntity);
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPolizasThenReturnPolizasByCLient()
-    {
+    void whenGetPolizasThenReturnPolizasByCLient() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         LinkedHashMap<String, String> header = new LinkedHashMap<>();
-        header.put("code","200");
-        header.put("status","Success");
+        header.put("code", "200");
+        header.put("status", "Success");
         LinkedHashMap<String, String> data = new LinkedHashMap<>();
-        data.put("placa","HTU578");
-        data.put("marca","NISSAN");
-        data.put("linea","SENTRA");
-        data.put("modelo","2014");
+        data.put("placa", "HTU578");
+        data.put("marca", "NISSAN");
+        data.put("linea", "SENTRA");
+        data.put("modelo", "2014");
         LinkedHashMap<String, LinkedHashMap<String, String>> plateInfo = new LinkedHashMap<>();
-        plateInfo.put("dataHeader",header);
-        plateInfo.put("data",data);
+        plateInfo.put("dataHeader", header);
+        plateInfo.put("data", data);
         //Mockito.when(polizaWorldService.getInfoPlate("HTU578")).thenReturn(plateInfo);
         Mockito.doReturn(plateInfo).when(polizaWorldService).getInfoPlate(PLATE_TEST);
-        Mockito.when(exchangeFunction.exchange
-                (Mockito.any(ClientRequest.class)))
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
-                        .body("[\n" +
-                                "  {\n" +
-                                "    \"nombreMundo\": \"VEHICULOS\",\n" +
-                                "    \"subMundos\": [\n" +
-                                "      {\n" +
-                                "        \"nombreSubMundo\": \"VEHICULOS\",\n" +
-                                "        \"riesgos\": [\n" +
-                                "          {\n" +
-                                "            \"nombreRiesgo\": \"HTU578\",\n" +
-                                "            \"identificacionRiesgo\": \"HTU578\",\n" +
-                                "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n" +
-                                "            \"polizas\": [\n" +
-                                "              {\n" +
-                                "                \"codCia\": 3,\n" +
-                                "                \"codSecc\": \"1\",\n" +
-                                "                \"nombreSecc\": \"AUTOMOVILES\"\n" +
-                                "              }\n" +
-                                "            ]\n" +
-                                "          }\n" +
-                                "        ]\n" +
-                                "      }\n" +
-                                "    ]\n" +
-                                "  }\n" +
-                                "]")
+                        .body("[\n"
+                                + "  {\n"
+                                + "    \"nombreMundo\": \"VEHICULOS\",\n"
+                                + "    \"subMundos\": [\n"
+                                + "      {\n"
+                                + "        \"nombreSubMundo\": \"VEHICULOS\",\n"
+                                + "        \"riesgos\": [\n"
+                                + "          {\n"
+                                + "            \"nombreRiesgo\": \"HTU578\",\n"
+                                + "            \"identificacionRiesgo\": \"HTU578\",\n"
+                                + "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n"
+                                + "            \"polizas\": [\n"
+                                + "              {\n"
+                                + "                \"codCia\": 3,\n"
+                                + "                \"codSecc\": \"1\",\n"
+                                + "                \"nombreSecc\": \"AUTOMOVILES\"\n"
+                                + "              }\n"
+                                + "            ]\n"
+                                + "          }\n"
+                                + "        ]\n"
+                                + "      }\n"
+                                + "    ]\n"
+                                + "  }\n"
+                                + "]")
                         .build()));
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertFalse(response.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPolizasThenReturnPolizasByCLientWitoutPlateInfo()
-    {
+    void whenGetPolizasThenReturnPolizasByCLientWitoutPlateInfo() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         Mockito.doReturn(null).when(polizaWorldService).getInfoPlate(PLATE_TEST);
-        Mockito.when(exchangeFunction.exchange
-                (Mockito.any(ClientRequest.class)))
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
-                        .body("[\n" +
-                                "  {\n" +
-                                "    \"nombreMundo\": \"VEHICULOS\",\n" +
-                                "    \"subMundos\": [\n" +
-                                "      {\n" +
-                                "        \"nombreSubMundo\": \"VEHICULOS\",\n" +
-                                "        \"riesgos\": [\n" +
-                                "          {\n" +
-                                "            \"nombreRiesgo\": \"HTU578\",\n" +
-                                "            \"identificacionRiesgo\": \"HTU578\",\n" +
-                                "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n" +
-                                "            \"polizas\": [\n" +
-                                "              {\n" +
-                                "                \"codCia\": 3,\n" +
-                                "                \"codSecc\": \"1\",\n" +
-                                "                \"nombreSecc\": \"AUTOMOVILES\"\n" +
-                                "              }\n" +
-                                "            ]\n" +
-                                "          }\n" +
-                                "        ]\n" +
-                                "      }\n" +
-                                "    ]\n" +
-                                "  }\n" +
-                                "]")
+                        .body("[\n"
+                                + "  {\n"
+                                + "    \"nombreMundo\": \"VEHICULOS\",\n"
+                                + "    \"subMundos\": [\n"
+                                + "      {\n"
+                                + "        \"nombreSubMundo\": \"VEHICULOS\",\n"
+                                + "        \"riesgos\": [\n"
+                                + "          {\n"
+                                + "            \"nombreRiesgo\": \"HTU578\",\n"
+                                + "            \"identificacionRiesgo\": \"HTU578\",\n"
+                                + "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n"
+                                + "            \"polizas\": [\n"
+                                + "              {\n"
+                                + "                \"codCia\": 3,\n"
+                                + "                \"codSecc\": \"1\",\n"
+                                + "                \"nombreSecc\": \"AUTOMOVILES\"\n"
+                                + "              }\n"
+                                + "            ]\n"
+                                + "          }\n"
+                                + "        ]\n"
+                                + "      }\n"
+                                + "    ]\n"
+                                + "  }\n"
+                                + "]")
                         .build()));
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertFalse(response.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPlate_thenReturnPlateByCLient(){
+    void whenGetPlate_thenReturnPlateByCLient() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
-        Mockito.when(exchangeFunction.exchange
-                (Mockito.any(ClientRequest.class)))
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
-                        .body("{\n" +
-                                "    \"dataHeader\": {\n" +
-                                "        \"code\": 200,\n" +
-                                "        \"status\": \"Success\"    },\n" +
-                                "    \"data\": {\n" +
-                                "        \"placa\": \"HTU578\",\n" +
-                                "        \"marca\": \"NISSAN\",\n" +
-                                "        \"linea\": \"SENTRA\",\n" +
-                                "        \"modelo\": \"2014\"    }\n" +
-                                "}")
+                        .body("{\n"
+                                + "    \"dataHeader\": {\n"
+                                + "        \"code\": 200,\n"
+                                + "        \"status\": \"Success\"    },\n"
+                                + "    \"data\": {\n"
+                                + "        \"placa\": \"HTU578\",\n"
+                                + "        \"marca\": \"NISSAN\",\n"
+                                + "        \"linea\": \"SENTRA\",\n"
+                                + "        \"modelo\": \"2014\"    }\n"
+                                + "}")
                         .build()));
         var response = polizaWorldService.getInfoPlate(PLATE_TEST);
         Assert.assertTrue(response.containsKey("linea"));
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPlate_thenReturnEmptyPlateByCLient(){
+    void whenGetPlate_thenReturnEmptyPlateByCLient() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
-        Mockito.when(exchangeFunction.exchange
-                (Mockito.any(ClientRequest.class)))
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
-                        .body("{\n" +
-                                "    \"dataHeader\": {\n" +
-                                "        \"code\": 200,\n" +
-                                "        \"status\": \"Success\"    },\n" +
-                                "    \"data\": null\n" +
-                                "}")
+                        .body("{\n"
+                                + "    \"dataHeader\": {\n"
+                                + "        \"code\": 200,\n"
+                                + "        \"status\": \"Success\"    },\n"
+                                + "    \"data\": null\n"
+                                + "}")
                         .build()));
         var response = polizaWorldService.getInfoPlate(PLATE_TEST);
         Assert.assertNull(response);
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPolizasThenReturnFailPolizasByCLient()
-    {
+    void whenGetPolizasThenReturnFailPolizasByCLient() {
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(RuntimeException.class);
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertTrue(responseFailOne.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPolizasThenReturnFailWebClientPolizasByCLient()
-    {
-        Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(new org.springframework.web.reactive.function.
-                client.WebClientResponseException(500, "Server exception", null, null, null));
+    void whenGetPolizasThenReturnFailWebClientPolizasByCLient() {
+        Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(new org.springframework.web.reactive.function.client.WebClientResponseException(500, "Server exception", null, null, null));
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertTrue(responseFailOne.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
-    void whenGetPolizasThenReturnEmptyWebClientPolizasByCLient()
-    {
+    void whenGetPolizasThenReturnEmptyWebClientPolizasByCLient() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
-        Mockito.when(exchangeFunction.exchange
-                (Mockito.any(ClientRequest.class)))
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
                         .build()));
         var responseEmpty = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertTrue(responseEmpty.getBody() != null);
+    }
+
+    @org.junit.jupiter.api.Test
+    void whenGetPoliciesThenReturnPoliciesAndProductsByClient() {
+
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        LinkedHashMap<String, String> header = new LinkedHashMap<>();
+        header.put("code", "200");
+        header.put("status", "Success");
+        LinkedHashMap<String, String> data = new LinkedHashMap<>();
+        data.put("placa", "HTU578");
+        data.put("marca", "NISSAN");
+        data.put("linea", "SENTRA");
+        data.put("modelo", "2014");
+        LinkedHashMap<String, LinkedHashMap<String, String>> plateInfo = new LinkedHashMap<>();
+        plateInfo.put("dataHeader", header);
+        plateInfo.put("data", data);
+
+        Mockito.doReturn(plateInfo).when(polizaWorldService).getInfoPlate(PLATE_TEST);
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body("[\n"
+                                + "  {\n"
+                                + "    \"nombreMundo\": \"VEHICULOS\",\n"
+                                + "    \"subMundos\": [\n"
+                                + "      {\n"
+                                + "        \"nombreSubMundo\": \"VEHICULOS\",\n"
+                                + "        \"riesgos\": [\n"
+                                + "          {\n"
+                                + "            \"nombreRiesgo\": \"HTU578\",\n"
+                                + "            \"identificacionRiesgo\": \"HTU578\",\n"
+                                + "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n"
+                                + "            \"polizas\": [\n"
+                                + "              {\n"
+                                + "                \"codCia\": 3,\n"
+                                + "                \"codSecc\": \"1\",\n"
+                                + "                \"nombreSecc\": \"AUTOMOVILES\"\n"
+                                + "              }\n"
+                                + "            ]\n"
+                                + "          }\n"
+                                + "        ]\n"
+                                + "      }\n"
+                                + "    ]\n"
+                                + "  }\n"
+                                + "]")
+                        .build()));
+
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+
+        var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
+        Assert.assertFalse(response.isHasErrors());
+    }
+    
+    @org.junit.jupiter.api.Test
+    void validateSubProductTest() {
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateSubProduct("251",worldMap);
+        Assert.assertFalse(worldMap.isEmpty());
+    }
+    
+     @org.junit.jupiter.api.Test
+    void validateSubProductTest2() {
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateSubProduct("400",worldMap);
+        Assert.assertTrue(worldMap.isEmpty());
     }
 
 }
