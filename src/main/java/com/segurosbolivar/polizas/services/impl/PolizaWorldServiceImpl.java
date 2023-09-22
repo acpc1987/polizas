@@ -1,12 +1,15 @@
 package com.segurosbolivar.polizas.services.impl;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.PolicyDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
+import java.lang.reflect.Type;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
@@ -56,6 +59,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String MOBILITY_POLIZA_KEY = "polizas";
     private static final String MOBILITY_PLATE_KEY = "identificacionRiesgo";
     private static final String MOBILITY_SUBPRODUCT_CODE_KEY = "codSubProducto";
+    private static final String MOBILITY_CODSECC_KEY = "codSecc";
     private static final String API_KEY = "x-api-key";
     private static final String PLATE_KEY = "placa";
     private static final String CONDITION_NULL = "#result == null";
@@ -93,9 +97,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     var world = (LinkedHashMap) map;
                     if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
                         LOG.info("Encontro poliza de movilidad");
-
                         this.validateResponse(world);
-
                     }
                 });
 
@@ -139,10 +141,11 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                         -> {
                     var polizaMap = (LinkedHashMap) polizasMap;
                     String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
-                    if (!subProductCode.equals("null")) {
-                        validateSubProduct(subProductCode,polizaMap);
-                        LOG.info("Parametros de póliza: {}", String.valueOf(polizasMap));
-                    }
+                    String codSecc = String.valueOf(polizaMap.get(MOBILITY_CODSECC_KEY));
+
+                    this.validateSubProduct(codSecc, subProductCode, polizaMap);
+                    LOG.info("Parametros de póliza: {}", String.valueOf(polizasMap));
+
                 });
 
             });
@@ -174,16 +177,24 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return bcProductRepository.findAll();
     }
 
-    public void validateSubProduct(String subProductCode, LinkedHashMap polizaMap) {
+    public void validateSubProduct(String codSecc, String subProductCode, LinkedHashMap polizaMap) {
         LOG.info("Entró a validar productos y subproductos de la póliza");
         LOG.info("Trae lista de productos y subproductos de BC");
         List<BcProductEntity> products = listaBcProducts();
         LOG.info("Lista productos: {}", (new Gson().toJson(products)));
 
-        BcProductEntity bcProductEntity = products.stream()
-                .filter(product -> product.getSubProductCode().equals(subProductCode))
-                .findAny()
-                .orElse(null);
+        BcProductEntity bcProductEntity;
+        if (!subProductCode.equals("null")) {
+            bcProductEntity = products.stream()
+                    .filter(product -> product.getSubProductCode().equals(subProductCode))
+                    .findAny()
+                    .orElse(null);
+        } else {
+            bcProductEntity = products.stream()
+                    .filter(product -> product.getCodSecc().equals(codSecc))
+                    .findAny()
+                    .orElse(null);
+        }
 
         LinkedHashMap<String, Boolean> subProductInfo = null;
         if (bcProductEntity != null) {
