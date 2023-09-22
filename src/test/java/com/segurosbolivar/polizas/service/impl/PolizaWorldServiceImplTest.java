@@ -56,6 +56,7 @@ class PolizaWorldServiceImplTest {
 
         subProductInfo = new ArrayList<>();
         BcProductEntity bcProductEntity = new BcProductEntity();
+        bcProductEntity.setCodSecc("310");
         bcProductEntity.setProductCode("250");
         bcProductEntity.setProductName("NUEVO PRODUCTO AUTOMOVILES");
         bcProductEntity.setSubProductCode("251");
@@ -272,7 +273,7 @@ class PolizaWorldServiceImplTest {
     void validateSubProductTest() {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateSubProduct("251",worldMap);
+        polizaWorldService.validateSubProduct("null","251",worldMap);
         Assert.assertFalse(worldMap.isEmpty());
     }
     
@@ -280,8 +281,16 @@ class PolizaWorldServiceImplTest {
     void validateSubProductTest2() {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateSubProduct("400",worldMap);
+        polizaWorldService.validateSubProduct("null","400",worldMap);
         Assert.assertTrue(worldMap.isEmpty());
+    }
+    
+    @org.junit.jupiter.api.Test
+    void validateSubProductTest3() {
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateSubProduct("310","251",worldMap);
+        Assert.assertFalse(worldMap.isEmpty());
     }
 
 }
