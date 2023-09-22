@@ -15,33 +15,36 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(name = "BcProductEntity")
 public class BcProductEntity implements Serializable {
 
+    @Field("codSecc")
+    String codSecc;
+
     @Field("productCode")
     String productCode;
-    
+
     @Field("productName")
     String productName;
-    
+
     @Field("subProductCode")
     String subProductCode;
-    
+
     @Field("subProductName")
     String subProductName;
-    
+
     @Field("mcaOfiVirtualProd")
     boolean mcaOfiVirtualProd;
-    
+
     @Field("mcaOfiVirtualSubProd")
     boolean mcaOfiVirtualSubProd;
-    
+
     @Field("carousel")
     boolean carousel;
-    
+
     @Field("myInsurance")
     boolean myInsurance;
-    
+
     @Field("greenButton")
     boolean greenButton;
-    
+
     @Field("scheduledServices")
     boolean scheduledServices;
 }
