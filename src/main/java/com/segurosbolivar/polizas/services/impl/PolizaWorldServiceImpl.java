@@ -1,15 +1,12 @@
 package com.segurosbolivar.polizas.services.impl;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
-import com.google.gson.reflect.TypeToken;
 import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.PolicyDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
-import java.lang.reflect.Type;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
@@ -76,13 +73,12 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_NULL)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document) {
         LOG.info("Entró a la implementación del servicio consultar polizas");
-        LOG.info("endPointPolizas: {}", endPointPolizas);
+        LOG.info("Url del servicio sin parámetros: {}", endPointPolizas);
         String finalUri = endPointPolizas.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
-        LOG.info("finalUrl: {}", finalUri);
+        LOG.info("Url del sericio con parámetros: {}", finalUri);
         PolicyDTO policyDTO = new PolicyDTO();
         try {
-            LOG.info("Valida respuesta del servicio consultar polizas");
-
+            LOG.info("Inicia llamado al servicio de consultar pólizas");
             var response = getWebClient().get().
                     uri(finalUri).
                     header(API_KEY, endPointPolizasApiKey).
@@ -90,14 +86,18 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
 
             LOG.info("Respuesta del servicio de consultar polizas: {}", (new Gson().toJson(response)));
             if (response != null) {
+
                 LOG.info("Inicia proceso de validar respuesta");
+
+                List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
+                LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
 
                 response.forEach(map
                         -> {
                     var world = (LinkedHashMap) map;
                     if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
                         LOG.info("Encontro poliza de movilidad");
-                        this.validateResponse(world);
+                        this.validateResponse(lstProductsAndSubProducts, world);
                     }
                 });
 
@@ -118,7 +118,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
 
-    public void validateResponse(LinkedHashMap world) {
+    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap world) {
 
         ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
         mobileSubWorld.forEach(subMap
@@ -136,6 +136,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     LOG.info("Parametros de riesgo: {}", String.valueOf(riesgosMap));
                 }
 
+                LOG.info("Inicia proceso para validar adición de parámetros de productos y subproductos");
                 var polizas = (ArrayList) riesgoMap.get(MOBILITY_POLIZA_KEY);
                 polizas.forEach(polizasMap
                         -> {
@@ -143,9 +144,8 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
                     String codSecc = String.valueOf(polizaMap.get(MOBILITY_CODSECC_KEY));
 
-                    this.validateSubProduct(codSecc, subProductCode, polizaMap);
-                    LOG.info("Parametros de póliza: {}", String.valueOf(polizasMap));
-
+                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap);
+                    LOG.info("Parámetros de póliza: {}", String.valueOf(polizasMap));
                 });
 
             });
@@ -177,28 +177,25 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return bcProductRepository.findAll();
     }
 
-    public void validateSubProduct(String codSecc, String subProductCode, LinkedHashMap polizaMap) {
+    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap) {
         LOG.info("Entró a validar productos y subproductos de la póliza");
-        LOG.info("Trae lista de productos y subproductos de BC");
-        List<BcProductEntity> products = listaBcProducts();
-        LOG.info("Lista productos: {}", (new Gson().toJson(products)));
 
         BcProductEntity bcProductEntity;
         if (!subProductCode.equals("null")) {
-            bcProductEntity = products.stream()
-                    .filter(product -> product.getSubProductCode().equals(subProductCode))
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> (product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode)))
                     .findAny()
                     .orElse(null);
         } else {
-            bcProductEntity = products.stream()
-                    .filter(product -> product.getCodSecc().equals(codSecc))
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> (product.getCodSecc() != null && product.getCodSecc().equals(codSecc)))
                     .findAny()
                     .orElse(null);
         }
 
         LinkedHashMap<String, Boolean> subProductInfo = null;
         if (bcProductEntity != null) {
-            LOG.info("Crea lista con información de subproducto encontrada en la mongo");
+            LOG.info("Crea lista con información de prod y subprod configurada y se adiciona a la respuesta del sericio de póliza");
             subProductInfo = new LinkedHashMap<>();
             subProductInfo.put("mcaOfiVirtualProd", bcProductEntity.isMcaOfiVirtualProd());
             subProductInfo.put("mcaOfiVirtualSubProd", bcProductEntity.isMcaOfiVirtualSubProd());
