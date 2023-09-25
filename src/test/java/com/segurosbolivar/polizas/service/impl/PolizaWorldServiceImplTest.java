@@ -114,6 +114,7 @@ class PolizaWorldServiceImplTest {
                                 + "  }\n"
                                 + "]")
                         .build()));
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertFalse(response.isHasErrors());
     }
@@ -150,6 +151,7 @@ class PolizaWorldServiceImplTest {
                                 + "  }\n"
                                 + "]")
                         .build()));
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertFalse(response.isHasErrors());
     }
@@ -194,6 +196,7 @@ class PolizaWorldServiceImplTest {
 
     @org.junit.jupiter.api.Test
     void whenGetPolizasThenReturnFailPolizasByCLient() {
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(RuntimeException.class);
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertTrue(responseFailOne.isHasErrors());
@@ -201,6 +204,7 @@ class PolizaWorldServiceImplTest {
 
     @org.junit.jupiter.api.Test
     void whenGetPolizasThenReturnFailWebClientPolizasByCLient() {
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(new org.springframework.web.reactive.function.client.WebClientResponseException(500, "Server exception", null, null, null));
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertTrue(responseFailOne.isHasErrors());
@@ -208,6 +212,7 @@ class PolizaWorldServiceImplTest {
 
     @org.junit.jupiter.api.Test
     void whenGetPolizasThenReturnEmptyWebClientPolizasByCLient() {
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
@@ -268,28 +273,25 @@ class PolizaWorldServiceImplTest {
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
         Assert.assertFalse(response.isHasErrors());
     }
-    
+
     @org.junit.jupiter.api.Test
     void validateSubProductTest() {
-        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateSubProduct("null","251",worldMap);
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap);
         Assert.assertFalse(worldMap.isEmpty());
     }
-    
-     @org.junit.jupiter.api.Test
+
+    @org.junit.jupiter.api.Test
     void validateSubProductTest2() {
-        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateSubProduct("null","400",worldMap);
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap);
         Assert.assertTrue(worldMap.isEmpty());
     }
-    
+
     @org.junit.jupiter.api.Test
     void validateSubProductTest3() {
-        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateSubProduct("310","251",worldMap);
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap);
         Assert.assertFalse(worldMap.isEmpty());
     }
 
