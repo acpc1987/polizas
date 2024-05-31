@@ -1,1 +1,4 @@
 * @segurosbolivar/app-bolivar-conmigo-qa
+* @segurosbolivar/app-bolivar-conmigo
+.github/** @segurosbolivar/devops-actions
+**sonar-project.properties @segurosbolivar/devops-actions
