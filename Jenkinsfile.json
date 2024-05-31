@@ -4,8 +4,7 @@
         "region": "us-east-1",
         "imageTag": "latest",
         "fileApiSpec": "api_spec.yaml",
-        "pathApiSpec": ".",
-        "dockerFileImg": "gradle7.4-jdk11"            
+        "pathApiSpec": "."
     },
     "dockerfile": {
         "app": "app-bc-polizas-ms-0.0.1-SNAPSHOT.jar"
@@ -20,8 +19,7 @@
         "launchType": "FARGATE",
         "taskCount": "2",
         "repositoryUrl": "https://300342771130.dkr.ecr.us-east-1.amazonaws.com",
-        "repositoryImage": "300342771130.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service",
-        "repositoryName": "app-bc-polizas-ms-service"
+        "repositoryImage": "300342771130.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "stage": {
         "cluster": "app-bc-stage-ecs-cluster",
@@ -33,8 +31,7 @@
         "launchType": "FARGATE",
         "taskCount": "2",
         "repositoryUrl": "https://989522218239.dkr.ecr.us-east-1.amazonaws.com",
-        "repositoryImage": "989522218239.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service",
-        "repositoryName": "app-bc-polizas-ms-service"        
+        "repositoryImage": "989522218239.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "prod": {
         "cluster": "app-bc-prod-ecs-cluster",
@@ -46,22 +43,18 @@
         "launchType": "FARGATE",
         "taskCount": "2",
         "repositoryUrl": "https://390198534324.dkr.ecr.us-east-1.amazonaws.com",
-        "repositoryImage": "390198534324.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service",
-        "repositoryName": "app-bc-polizas-ms-service"        
+        "repositoryImage": "390198534324.dkr.ecr.us-east-1.amazonaws.com/app-bc-polizas-ms-service"
     },
     "apigateway": {
         "dev": {
-            "id": "4eacq32nxd",      
-            "name": "app-bc-dev-api"
-          },
-          "stage": {
-            "id": "hskhvsq986",      
-            "name": "app-bc-stage-api"
-          },
-          "prod": {
-            "id": "jdnoyeufx7",        
-            "name": "app-bc-prod-api"
-          }
+        "name": "app-bc-dev-api"
+        },
+        "stage": {
+        "name": "app-bc-stage-api"
+        },
+        "prod": {
+        "name": "app-bc-prod-api"
+        }
     },
     "swaggerParameters": {
     "dev": {
