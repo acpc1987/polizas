@@ -30,7 +30,7 @@ amazon:
 spring:
   data:
     mongodb:
-      uri: ${BC_MONGODB_URL:mongodb+srv://bolivarconmigo:bolivarconmigo@cluster0.wgwtk.mongodb.net/dev-bolivarconmigo?retryWrites=true&w=majority}
+      uri: ${BC_MONGODB_URL}
   application:
     name: polizas-ms
 

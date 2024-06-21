@@ -1,16 +1,11 @@
 package com.segurosbolivar.polizas.service.impl;
 
-import com.segurosbolivar.polizas.services.ProfileService;
-import com.segurosbolivar.polizas.services.impl.PolizaWorldServiceImpl;
 import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
 import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ClientResponse;
@@ -18,8 +13,6 @@ import org.springframework.web.reactive.function.client.ExchangeFunction;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest
 class ProfileServiceImplTest
 {
     ProfileServiceImpl profileService;
@@ -34,6 +27,7 @@ class ProfileServiceImplTest
     void setUp()
     {
         profileService = Mockito.spy(new ProfileServiceImpl());
+        exchangeFunction = Mockito.mock((ExchangeFunction.class));
         webClient      = WebClient.builder().exchangeFunction(exchangeFunction).build();
         ReflectionTestUtils.setField(profileService, "endPointProfile", "/a");
         ReflectionTestUtils.setField(profileService, "endPointProfilePath", "/b");

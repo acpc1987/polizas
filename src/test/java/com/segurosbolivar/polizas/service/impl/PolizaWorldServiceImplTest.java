@@ -3,15 +3,11 @@ package com.segurosbolivar.polizas.service.impl;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.impl.PolizaWorldServiceImpl;
-import java.util.ArrayList;
 import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ClientResponse;
@@ -19,11 +15,10 @@ import org.springframework.web.reactive.function.client.ExchangeFunction;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest
 class PolizaWorldServiceImplTest {
 
     private PolizaWorldServiceImpl polizaWorldService;
@@ -43,6 +38,7 @@ class PolizaWorldServiceImplTest {
     @BeforeEach
     void setUp() {
         bcProductRepository = Mockito.mock(BcProductRepository.class);
+        exchangeFunction = Mockito.mock((ExchangeFunction.class));
         polizaWorldService = Mockito.spy(new PolizaWorldServiceImpl(bcProductRepository));
         webClient = WebClient.builder()
                 .exchangeFunction(exchangeFunction)
