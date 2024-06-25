@@ -46,7 +46,6 @@ public class ProfileServiceImpl implements ProfileService
         body.put("token", token);
 
         LOG.info("URL {}", endPointProfile.concat(endPointProfilePath));
-        LOG.info("TOKEN {}", token);
             var response = getWebClient().post().
                     uri(endPointProfile.concat(endPointProfilePath)).
                     //header(AUTHORIZATION, token).
