@@ -114,6 +114,7 @@ paths:
               method.response.header.Access-Control-Allow-Origin: "'*'"
         requestParameters:
           integration.request.header.Authorization: "method.request.header.Authorization"
+          integration.request.querystring.fechaCorte: "method.request.querystring.fechaCorte"
         passthroughBehavior: "when_no_match"
         connectionType: "VPC_LINK"
         connectionId: '{vpc_link}'
