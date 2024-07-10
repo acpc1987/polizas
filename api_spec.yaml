@@ -80,11 +80,16 @@ paths:
 
   '/polizas/consultaPolizasFuture':
     get:
-      operationId: tipo documento
+      operationId: tipo documento vigenvias futuras
       parameters:
         - name: "Authorization"
           in: "header"
           required: true
+        - in: "query"
+          name: "fechaCorte"
+          required: true
+          schema:
+          type: string
       responses:
         '200':
           description: 200 response
@@ -109,6 +114,7 @@ paths:
               method.response.header.Access-Control-Allow-Origin: "'*'"
         requestParameters:
           integration.request.header.Authorization: "method.request.header.Authorization"
+          integration.request.querystring.fechaCorte: "method.request.querystring.fechaCorte"
         passthroughBehavior: "when_no_match"
         connectionType: "VPC_LINK"
         connectionId: '{vpc_link}'
