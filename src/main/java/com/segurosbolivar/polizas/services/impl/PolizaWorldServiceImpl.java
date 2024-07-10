@@ -7,6 +7,7 @@ import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
+import io.netty.channel.epoll.Epoll;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,7 +45,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Value("${polizasServiceUrlApiKey}")
     private String endPointPolizasApiKey;
     @Value("${parameterXop}")
-    private String paramX_OP;
+    private String paramXOP;
     @Value("${vehiculoServiceUrlApiKey}")
     private String endPointPlatesApiKey;
     @Value("${vehiculoServicePath}")
@@ -91,14 +92,10 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             policyDTO = this.validateService(response);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
-            LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
-            policyDTO.setStatus(String.valueOf(err.getStatusCode().value()));
-            policyDTO.setPolicys(new ArrayList());
+            policyDTO = this.badRequest(err);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (Exception err) {
-            LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
-            policyDTO.setStatus(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCodeErrorHttp());
-            policyDTO.setPolicys(new ArrayList());
+            policyDTO = this.internalServerError(err);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
     }
@@ -206,20 +203,16 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             var response = getWebClient().get().
                     uri(finalUrl).
                     header(API_KEY, endPointPolizasApiKey).
-                    header(X_OP, paramX_OP).
+                    header(X_OP, paramXOP).
                     retrieve().bodyToMono(ArrayList.class).block();
 
             policyDTO = this.validateService(response);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
-            LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
-            policyDTO.setStatus(String.valueOf(err.getStatusCode().value()));
-            policyDTO.setPolicys(new ArrayList());
+            policyDTO = this.badRequest(err);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (Exception err) {
-            LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
-            policyDTO.setStatus(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCodeErrorHttp());
-            policyDTO.setPolicys(new ArrayList());
+            policyDTO = this.internalServerError(err);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
     }
@@ -245,6 +238,20 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             LOG.info("Respuesta validada: {}", String.valueOf(response));
             policyDTO.setPolicys(response);
         }
+        return policyDTO;
+    }
+    private PolicyDTO badRequest(org.springframework.web.reactive.function.client.WebClientResponseException err){
+        PolicyDTO policyDTO = new PolicyDTO();
+        LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
+        policyDTO.setStatus(String.valueOf(err.getStatusCode().value()));
+        policyDTO.setPolicys(new ArrayList());
+        return policyDTO;
+    }
+    private PolicyDTO internalServerError(Exception err){
+        PolicyDTO policyDTO = new PolicyDTO();
+        LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
+        policyDTO.setStatus(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCodeErrorHttp());
+        policyDTO.setPolicys(new ArrayList());
         return policyDTO;
     }
 }

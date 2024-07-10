@@ -54,7 +54,7 @@ class PolizaWorldServiceImplTest {
         ReflectionTestUtils.setField(polizaWorldService, "pathPlate", "/");
         ReflectionTestUtils.setField(polizaWorldService, "pathPolicy", "/");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
-        ReflectionTestUtils.setField(polizaWorldService, "paramX_OP", "ac");
+        ReflectionTestUtils.setField(polizaWorldService, "paramXOP", "ac");
 
         subProductInfo = new ArrayList<>();
         BcProductEntity bcProductEntity = new BcProductEntity();
