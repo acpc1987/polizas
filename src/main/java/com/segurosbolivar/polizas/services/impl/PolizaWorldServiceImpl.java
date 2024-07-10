@@ -36,11 +36,15 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String MIME_TYPE = "application/json";
     @Value("${polizasServiceUrl}")
     private String endPointPolizas;
+    @Value("${polizasFutureServiceUrl}")
+    private String endPointPolizasFuture;
     @Value("${vehiculoServiceUrl}")
     private String endPointPlates;
 
     @Value("${polizasServiceUrlApiKey}")
     private String endPointPolizasApiKey;
+    @Value("${parameterXop}")
+    private String paramX_OP;
     @Value("${vehiculoServiceUrlApiKey}")
     private String endPointPlatesApiKey;
     @Value("${vehiculoServicePath}")
@@ -51,13 +55,13 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String MOBILITY_WORLD = "VEHICULOS";
     private static final String MOBILITY_KEY = "nombreMundo";
     private static final String MOBILITY_SUB_WORLD = "subMundos";
-
     private static final String MOBILITY_RIESGO_KEY = "riesgos";
     private static final String MOBILITY_POLIZA_KEY = "polizas";
     private static final String MOBILITY_PLATE_KEY = "identificacionRiesgo";
     private static final String MOBILITY_SUBPRODUCT_CODE_KEY = "codSubProducto";
     private static final String MOBILITY_CODSECC_KEY = "codSecc";
     private static final String API_KEY = "x-api-key";
+    private static final String X_OP = "x-op";
     private static final String PLATE_KEY = "placa";
     private static final String CONDITION_NULL = "#result == null";
     private static final Logger LOG = LogManager.getLogger(PolizaWorldServiceImpl.class);
@@ -75,7 +79,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         LOG.info("Entró a la implementación del servicio consultar polizas");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizas);
         String finalUri = endPointPolizas.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
-        LOG.info("Url del sericio con parámetros: {}", finalUri);
+        LOG.info("Url del servicio con parámetros: {}", finalUri);
         PolicyDTO policyDTO = new PolicyDTO();
         try {
             LOG.info("Inicia llamado al servicio de consultar pólizas");
@@ -183,12 +187,12 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         BcProductEntity bcProductEntity;
         if (!subProductCode.equals("null")) {
             bcProductEntity = lstProductsAndSubProducts.stream()
-                    .filter(product -> (product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode)))
+                    .filter(product -> product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode) && product.isFutureValidity())
                     .findAny()
                     .orElse(null);
         } else {
             bcProductEntity = lstProductsAndSubProducts.stream()
-                    .filter(product -> (product.getCodSecc() != null && product.getCodSecc().equals(codSecc)))
+                    .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc) && product.isFutureValidity())
                     .findAny()
                     .orElse(null);
         }
@@ -203,8 +207,58 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
             subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
             subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
+            subProductInfo.put("futureValidity", bcProductEntity.isFutureValidity());
 
             polizaMap.putAll(subProductInfo);
+        }
+    }
+    @Override
+    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizas", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_NULL)
+    public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
+        LOG.info("Entró a la implementación del servicio consultar polizas futuras");
+        LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
+        String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte".concat(dateConsult)));
+        LOG.info("Url del servicio con parámetros: {}", finalUrl);
+        PolicyDTO policyDTO = new PolicyDTO();
+        try {
+            LOG.info("Inicia llamado al servicio de consultar pólizas V3");
+            var response = getWebClient().get().
+                    uri(finalUrl).
+                    header(API_KEY, endPointPolizasApiKey).
+                    header(X_OP, paramX_OP).
+                    retrieve().bodyToMono(ArrayList.class).block();
+
+            LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
+            if (response != null) {
+
+                LOG.info("Inicia proceso de validar respuesta");
+
+                List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
+                LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
+
+                response.forEach(map
+                        -> {
+                    var world = (LinkedHashMap) map;
+                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
+                        LOG.info("Encontro poliza de movilidad");
+                        this.validateResponse(lstProductsAndSubProducts, world);
+                    }
+                });
+
+                LOG.info("Respuesta validada: {}", String.valueOf(response));
+                policyDTO.setPolicys(response);
+            }
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
+            LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
+            policyDTO.setStatus(String.valueOf(err.getStatusCode().value()));
+            policyDTO.setPolicys(new ArrayList());
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        } catch (Exception err) {
+            LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
+            policyDTO.setStatus(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCodeErrorHttp());
+            policyDTO.setPolicys(new ArrayList());
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
     }
 }
