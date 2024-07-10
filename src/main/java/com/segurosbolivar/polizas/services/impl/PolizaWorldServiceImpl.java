@@ -88,26 +88,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     header(API_KEY, endPointPolizasApiKey).
                     retrieve().bodyToMono(ArrayList.class).block();
 
-            LOG.info("Respuesta del servicio de consultar polizas: {}", (new Gson().toJson(response)));
-            if (response != null) {
-
-                LOG.info("Inicia proceso de validar respuesta");
-
-                List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
-                LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
-
-                response.forEach(map
-                        -> {
-                    var world = (LinkedHashMap) map;
-                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
-                        LOG.info("Encontro poliza de movilidad");
-                        this.validateResponse(lstProductsAndSubProducts, world);
-                    }
-                });
-
-                LOG.info("Respuesta validada: {}", String.valueOf(response));
-                policyDTO.setPolicys(response);
-            }
+            policyDTO = this.validateService(response);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
@@ -228,26 +209,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     header(X_OP, paramX_OP).
                     retrieve().bodyToMono(ArrayList.class).block();
 
-            LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
-            if (response != null) {
-
-                LOG.info("Inicia proceso de validar respuesta");
-
-                List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
-                LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
-
-                response.forEach(map
-                        -> {
-                    var world = (LinkedHashMap) map;
-                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
-                        LOG.info("Encontro poliza de movilidad");
-                        this.validateResponse(lstProductsAndSubProducts, world);
-                    }
-                });
-
-                LOG.info("Respuesta validada: {}", String.valueOf(response));
-                policyDTO.setPolicys(response);
-            }
+            policyDTO = this.validateService(response);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             LOG.error(ErrorsCodeEnum.BAD_REQUEST.getDescription(), err);
@@ -260,5 +222,29 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             policyDTO.setPolicys(new ArrayList());
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         }
+    }
+
+    private PolicyDTO validateService(ArrayList response){
+        PolicyDTO policyDTO = new PolicyDTO();
+        LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
+        if (response != null) {
+
+            LOG.info("Inicia proceso de validar respuesta");
+
+            List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
+            LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
+
+            response.forEach(map
+                    -> {
+                var world = (LinkedHashMap) map;
+                if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
+                    LOG.info("Encontro poliza de movilidad");
+                    this.validateResponse(lstProductsAndSubProducts, world);
+                }
+            });
+            LOG.info("Respuesta validada: {}", String.valueOf(response));
+            policyDTO.setPolicys(response);
+        }
+        return policyDTO;
     }
 }
