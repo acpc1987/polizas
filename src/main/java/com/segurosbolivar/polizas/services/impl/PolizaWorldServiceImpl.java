@@ -64,7 +64,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String API_KEY = "x-api-key";
     private static final String X_OP = "x-op";
     private static final String PLATE_KEY = "placa";
-    private static final String CONDITION_NULL = "#result == null";
+    private static final String CONDITION_ERROR = "{#result != null && #result.isHasErrors()}";
     private static final Logger LOG = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     private final BcProductRepository bcProductRepository;
@@ -75,7 +75,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     }
 
     @Override
-    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_NULL)
+    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document) {
         LOG.info("Entró a la implementación del servicio consultar polizas");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizas);
@@ -191,7 +191,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
     @Override
-    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizas", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_NULL)
+    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizas", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
         LOG.info("Entró a la implementación del servicio consultar polizas futuras");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
