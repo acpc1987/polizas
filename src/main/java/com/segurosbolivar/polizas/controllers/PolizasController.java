@@ -10,7 +10,6 @@ import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
 import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,7 +70,8 @@ public class PolizasController
     @GetMapping(value = "consultaPolizasFuture", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasFuture(@RequestHeader(HttpHeaders.AUTHORIZATION) String token, @ApiParam(value = "Fecha de corte para la consulta", required = true) @RequestParam (value = "fechaCorte") String fechaCorte){
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasFuture(@RequestHeader(HttpHeaders.AUTHORIZATION) String token,
+                                                                 @RequestParam(required = true) String fechaCorte){
         LOG.info("Entró al controlador del servicio de consultar Polizas Futuras");
         try
         {
