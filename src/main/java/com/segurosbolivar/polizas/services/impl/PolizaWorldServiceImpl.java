@@ -195,17 +195,15 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
         LOG.info("Entró a la implementación del servicio consultar polizas futuras");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
-        String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte".concat(dateConsult)));
+        String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
         LOG.info("Url del servicio con parámetros: {}", finalUrl);
-        LOG.info("parameterXop: {}", X_OP, true);
-        LOG.info("parameterXop: {}", paramXOP, true);
         PolicyDTO policyDTO;
         try {
             LOG.info("Inicia llamado al servicio de consultar pólizas V3");
             var response = getWebClient().get()
                     .uri(finalUrl)
                     .header(API_KEY, endPointPolizasApiKey)
-                    .header("x-op", "ac")
+                    .header(X_OP, paramXOP)
                     .retrieve()
                     .bodyToMono(ArrayList.class)
                     .block();
