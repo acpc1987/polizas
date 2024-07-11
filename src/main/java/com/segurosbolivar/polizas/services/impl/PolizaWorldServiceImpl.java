@@ -205,7 +205,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             var response = getWebClient().get()
                     .uri(finalUrl)
                     .header(API_KEY, endPointPolizasApiKey)
-                    .header(X_OP, paramXOP)
+                    .header("x-op", "ac")
                     .retrieve()
                     .bodyToMono(ArrayList.class)
                     .block();
