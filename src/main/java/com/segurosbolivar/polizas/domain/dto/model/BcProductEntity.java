@@ -47,4 +47,7 @@ public class BcProductEntity implements Serializable {
 
     @Field("scheduledServices")
     boolean scheduledServices;
+
+    @Field("futureValidity")
+    boolean futureValidity;
 }

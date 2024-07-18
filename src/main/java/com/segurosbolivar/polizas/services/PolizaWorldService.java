@@ -13,4 +13,5 @@ import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 public interface PolizaWorldService
 {
     ResponseDTO getPolizasBolivarWorlds(String documentType, String document);
+    ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult);
 }

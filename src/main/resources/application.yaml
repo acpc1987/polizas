@@ -10,8 +10,10 @@ management:
       show-details: always
 
 polizasServiceUrl: ${COM_POLIZAS_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/poliza/api/v1/}
+polizasFutureServiceUrl: ${COM_POLIZAS_FURUTE_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/poliza/api/v1/}
 vehiculoServiceUrl: ${COM_SEGURO_VEHICULO_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/seguro_vehiculo/api/v1/}
 polizasServiceUrlApiKey: ${COM_POLIZAS_API_KEY:4Qsus5DlSD8gXesXfEBzN4ZBRrXaw67e4IQ6CFZX}
+parameterXop: ${COM_POLIZAS_X_OP:ac}
 vehiculoServiceUrlApiKey: ${COM_SEGURO_VEHICULO_SERVICE_API_KEY:2d5cW2KWsp3se7SkcLF2y2FEcj1jK0PT7Hrdyn0C}
 vehiculoServicePath: vehiculos
 polizasServicesPath: polizas/mundos
@@ -25,7 +27,7 @@ amazon:
     redis:
       conexion: ${BC_REDIS_URL:app-bc-dev-redis.vxyfk7.ng.0001.use1.cache.amazonaws.com}
       prefix: mov
-      port: 6379
+      port: ${BC_REDIS_PORT:6379}
 
 spring:
   data:
