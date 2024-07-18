@@ -80,7 +80,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String ENDOSO = "&endoso=";
     private static final String COMPANIA = "compania=";
     private static final String POLIZAS_PDF = "polizas/Pdf?";
-    String headerNameApiKey = "x-api-key";
     private static final Logger LOG = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     private final BcProductRepository bcProductRepository;
@@ -295,7 +294,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         Flux<DataBuffer> dataBufferFlux = getWebClient()
                 .get()
                 .uri(finalUrl)
-                .header(headerNameApiKey, endPointPolizasApiKey)
+                .header(API_KEY, endPointPolizasApiKey)
                 .retrieve().bodyToFlux(DataBuffer.class);
 
         LOG.info("Inicia proceso de obtener los bytes del objeto de respuesta del servicio de póliza de descarga de PDF");
