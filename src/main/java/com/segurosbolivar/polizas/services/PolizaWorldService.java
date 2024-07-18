@@ -1,6 +1,8 @@
 package com.segurosbolivar.polizas.services;
 
+import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 
 /**
  * PolizaWorldService <br>
@@ -14,4 +16,5 @@ public interface PolizaWorldService
 {
     ResponseDTO getPolizasBolivarWorlds(String documentType, String document);
     ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult);
+    String getPolizasBase64ToPDF(SoatRequest soatRequest);
 }
