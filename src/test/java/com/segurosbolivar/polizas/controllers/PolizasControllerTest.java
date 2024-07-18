@@ -1,8 +1,12 @@
 package com.segurosbolivar.polizas.controllers;
 
+import com.bolivar.error.handling.constants.TipoErrorEnum;
+import com.bolivar.error.handling.exception.BolivarBusinessException;
+import com.bolivar.error.handling.model.ExceptionDetailModel;
 import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
 import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,8 +15,11 @@ import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PolizasControllerTest
 {
@@ -24,11 +31,8 @@ class PolizasControllerTest
     private static final String DOCUMENT_TYPE = "CC";
     private static final String DOCUMENT_ID   = "00001";
     private static final String EMAIL         = "jhon@doe.com";
-
-    private static final String DOCUMENT_ID_ONE   = "70253162";
-    private static final String DOCUMENT_ID_TWO   = "74187593";
-
-    private static final String TOKEN_TEST        = "xxoooo0000";
+    private static final String TOKEN_TEST = "xxoooo0000";
+    private static final String TOKEN = "token-test";
 
     @BeforeEach
     void setUp()
@@ -40,6 +44,7 @@ class PolizasControllerTest
         polizaWorldService = Mockito.mock(PolizaWorldService.class);
         profileService     = Mockito.mock(ProfileServiceImpl.class);
         polizasController  = new PolizasController(polizaWorldService, profileService);
+        Mockito.when(profileService.getProfileInfoFromToken(TOKEN)).thenReturn(new UserBasicInfoDTO());
     }
     @Test
     void whenGetPolizas_thenResponseOkReturn() throws Exception
@@ -74,4 +79,37 @@ class PolizasControllerTest
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
     }
 
+    @Test
+    public void whenGetPolizaBase64ToPDF_OK() {
+        SoatRequest body = new SoatRequest();
+        body.setCompania("3");
+        body.setEndoso("0");
+        body.setNumeroPoliza("1004100067703");
+        body.setRamo("315");
+        body.setRiesgo("1");
+        body.setSeccion("310");
+        body.setSecuPoliza("29744807723");
+        body.setTipoPoliza("0");
+        body.setUsuario("87911230");
+        Mockito.when(polizaWorldService.getPolizasBase64ToPDF(body)).thenReturn("ghsgdhsdghsdghsdg");
+        ResponseEntity<String> aBytesOfPDFResponse = polizasController.getPolizaBase64ToPDF(body, TOKEN);
+        assertEquals(HttpStatus.OK, aBytesOfPDFResponse.getStatusCode());
+    }
+
+    @Test
+    void whenGetPolizaBase64ToPDF_Exception() {
+
+        BolivarBusinessException ex = BolivarBusinessException
+                .builder()
+                .categoria(TipoErrorEnum.NEGOCIO)
+                .codigo("EN01")
+                .mensaje("ERROR")
+                .errores(Arrays.asList(ExceptionDetailModel.builder().descripcion("ERROR").build())).build();
+
+        Mockito.when(polizaWorldService.getPolizasBase64ToPDF(Mockito.any())).thenThrow(ex);
+
+        BolivarBusinessException exception = assertThrows(BolivarBusinessException.class, ()
+                -> polizasController.getPolizaBase64ToPDF(new SoatRequest(), TOKEN));
+        assertEquals("ERROR", exception.getMensaje());
+    }
 }
