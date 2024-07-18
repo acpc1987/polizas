@@ -1,24 +1,29 @@
 package com.segurosbolivar.polizas.services.impl;
 
+import com.bolivar.error.handling.constants.TipoErrorEnum;
+import com.bolivar.error.handling.exception.BolivarBusinessException;
+import com.bolivar.error.handling.model.ExceptionDetailModel;
 import com.google.gson.Gson;
 import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.PolicyDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
+import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.*;
 
 /**
  * <br>PolizaWorldServiceImpl.<br/>
@@ -38,7 +43,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private String endPointPolizas;
     @Value("${vehiculoServiceUrl}")
     private String endPointPlates;
-
     @Value("${polizasServiceUrlApiKey}")
     private String endPointPolizasApiKey;
     @Value("${vehiculoServiceUrlApiKey}")
@@ -51,7 +55,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String MOBILITY_WORLD = "VEHICULOS";
     private static final String MOBILITY_KEY = "nombreMundo";
     private static final String MOBILITY_SUB_WORLD = "subMundos";
-
     private static final String MOBILITY_RIESGO_KEY = "riesgos";
     private static final String MOBILITY_POLIZA_KEY = "polizas";
     private static final String MOBILITY_PLATE_KEY = "identificacionRiesgo";
@@ -59,7 +62,19 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String MOBILITY_CODSECC_KEY = "codSecc";
     private static final String API_KEY = "x-api-key";
     private static final String PLATE_KEY = "placa";
-    private static final String CONDITION_NULL = "#result == null";
+    private static final String CONDITION_ERROR = "{#result != null && #result.isHasErrors()}";
+    private static final String ERROR_N01 = "El servicio consumido generarpolizaspdf del repositorio comunes-poliza-ms retornó error";
+    private static final String USUARIO = "&usuario=";
+    private static final String TIPO_POLIZA = "&tipoPoliza=";
+    private static final String SECU_POLIZA = "&secuPoliza=";
+    private static final String SECCION = "&seccion=";
+    private static final String RIESGO = "&riesgo=";
+    private static final String RAMO = "&ramo=";
+    private static final String NUMERO_POLIZA = "&numeroPoliza=";
+    private static final String ENDOSO = "&endoso=";
+    private static final String COMPANIA = "compania=";
+    private static final String POLIZAS_PDF = "polizas/Pdf?";
+    String headerNameApiKey = "x-api-key";
     private static final Logger LOG = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     private final BcProductRepository bcProductRepository;
@@ -70,7 +85,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     }
 
     @Override
-    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_NULL)
+    @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document) {
         LOG.info("Entró a la implementación del servicio consultar polizas");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizas);
@@ -206,5 +221,57 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
 
             polizaMap.putAll(subProductInfo);
         }
+    }
+    @Override
+    @Cacheable(value = ":polizas:getPolizasBase64ToPDF", cacheManager = "getCachePolizas", key = "{#soatRequest}", unless = CONDITION_ERROR)
+    public String getPolizasBase64ToPDF(SoatRequest soatRequest) {
+        LOG.info("Entró a la implementación del servicio de descarga de PDF");
+
+        String finalUrl = endPointPolizas.concat(POLIZAS_PDF)
+                .concat(COMPANIA)
+                .concat(soatRequest.getCompania()).concat(ENDOSO)
+                .concat(soatRequest.getEndoso()).concat(NUMERO_POLIZA)
+                .concat(soatRequest.getNumeroPoliza()).concat(RAMO)
+                .concat(soatRequest.getRamo()).concat(RIESGO)
+                .concat(soatRequest.getRiesgo()).concat(SECCION)
+                .concat(soatRequest.getSeccion()).concat(SECU_POLIZA)
+                .concat(soatRequest.getSecuPoliza()).concat(TIPO_POLIZA)
+                .concat(soatRequest.getTipoPoliza()).concat(USUARIO)
+                .concat(soatRequest.getUsuario());
+
+        LOG.info("URL del servicio de poliza para descargar PDF: {}", finalUrl);
+
+        LOG.info("Inicia llamado al servicio de póliza de descarga de PDF");
+        Flux<DataBuffer> dataBufferFlux = getWebClient()
+                .get()
+                .uri(finalUrl)
+                .header(headerNameApiKey, endPointPolizasApiKey)
+                .retrieve().bodyToFlux(DataBuffer.class);
+
+        LOG.info("Inicia proceso de obtener los bytes del objeto de respuesta del servicio de póliza de descarga de PDF");
+        byte[] pdfInBytes = getBytesFormDataBuffer(dataBufferFlux);
+        LOG.info("Fin proceso de obtener los bytes del objeto de respuesta del servicio de póliza de descarga de PDF");
+
+        int longitud = pdfInBytes.length;
+        LOG.info("Tamaño en bytes de la respuesta del servicio de poólizas de descarga de PDF: {}", longitud);
+
+        if (longitud < 300000) {
+            LOG.error(ERROR_N01);
+            throw BolivarBusinessException.builder().categoria(TipoErrorEnum.NEGOCIO)
+                    .codigo("EN01")
+                    .mensaje(ERROR_N01)
+                    .errores(Arrays.asList(ExceptionDetailModel.builder().descripcion(ERROR_N01).build())).build();
+        }
+
+        return Base64.getEncoder().encodeToString(pdfInBytes);
+    }
+    private byte[] getBytesFormDataBuffer(Flux<DataBuffer> dataBufferFlux) {
+        return DataBufferUtils.join(dataBufferFlux)
+                .map(dataBuffer -> {
+                    byte[] bytes = new byte[dataBuffer.readableByteCount()];
+                    dataBuffer.read(bytes);
+                    DataBufferUtils.release(dataBuffer);
+                    return bytes;
+                }).block();
     }
 }

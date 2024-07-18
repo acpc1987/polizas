@@ -24,8 +24,8 @@ amazon:
   aws:
     redis:
       conexion: ${BC_REDIS_URL:app-bc-dev-redis.vxyfk7.ng.0001.use1.cache.amazonaws.com}
-      prefix: mov
-      port: 6379
+      prefix: trn
+      port: ${BC_REDIS_PORT:6379}
 
 spring:
   data:
