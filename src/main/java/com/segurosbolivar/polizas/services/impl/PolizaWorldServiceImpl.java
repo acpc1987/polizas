@@ -63,6 +63,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String API_KEY = "x-api-key";
     private static final String PLATE_KEY = "placa";
     private static final String CONDITION_ERROR = "{#result != null && #result.isHasErrors()}";
+    private static final String CONDITION_NULL = "#result == null";
     private static final String ERROR_N01 = "El servicio consumido generarpolizaspdf del repositorio comunes-poliza-ms retornó error";
     private static final String USUARIO = "&usuario=";
     private static final String TIPO_POLIZA = "&tipoPoliza=";
@@ -223,7 +224,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
     @Override
-    @Cacheable(value = ":polizas:getPolizasBase64ToPDF", cacheManager = "getCachePolizas", key = "{#soatRequest}", unless = CONDITION_ERROR)
+    @Cacheable(value = ":polizas:getPolizasBase64ToPDF", cacheManager = "getCachePolizas", key = "{#soatRequest}", unless = CONDITION_NULL)
     public String getPolizasBase64ToPDF(SoatRequest soatRequest) {
         LOG.info("Entró a la implementación del servicio de descarga de PDF");
 
