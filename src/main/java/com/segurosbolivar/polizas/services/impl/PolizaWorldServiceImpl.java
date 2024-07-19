@@ -11,7 +11,6 @@ import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
-import io.netty.channel.epoll.Epoll;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,6 +68,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String X_OP = "x-op";
     private static final String PLATE_KEY = "placa";
     private static final String CONDITION_ERROR = "{#result != null && #result.isHasErrors()}";
+    private static final String CONDITION_NULL = "#result == null";
     private static final String ERROR_N01 = "El servicio consumido generarpolizaspdf del repositorio comunes-poliza-ms retornó error";
     private static final String USUARIO = "&usuario=";
     private static final String TIPO_POLIZA = "&tipoPoliza=";
@@ -206,7 +206,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
     @Override
-    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizas", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
+    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
         LOG.info("Entró a la implementación del servicio consultar polizas futuras");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
@@ -272,7 +272,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return policyDTO;
     }
     @Override
-    @Cacheable(value = ":polizas:getPolizasBase64ToPDF", cacheManager = "getCachePolizas", key = "{#soatRequest}", unless = CONDITION_ERROR)
+    @Cacheable(value = ":polizas:getPolizasBase64ToPDF", cacheManager = "getCachePolizasPDF", key = "{#soatRequest}", unless = CONDITION_NULL)
     public String getPolizasBase64ToPDF(SoatRequest soatRequest) {
         LOG.info("Entró a la implementación del servicio de descarga de PDF");
 
