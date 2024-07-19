@@ -61,17 +61,42 @@ public class RedisConfig {
 
     @Bean(name = "getCachePolizas")
     public CacheManager cacheManagerPolizas(RedisConnectionFactory redisConnectionFactory){
-        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName("getCachePolizas");
+        String keyName = "getCachePolizas";
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName(keyName);
 
-        Duration expiration = getExpirationDuration();
+        Duration expiration = getExpirationDuration(keyName);
         return RedisCacheManager.builder(redisConnectionFactory)
                 .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig()
                         .prefixCacheNameWith(redisPrefix)
                         .entryTtl(expiration))
                 .build();
     }
-    private Duration getExpirationDuration() {
-        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName("getCachePolizas");
+    @Bean(name = "getCachePolizasFuture")
+    public CacheManager cacheManagerPolizasFuture(RedisConnectionFactory redisConnectionFactory){
+        String keyName = "getCachePolizasFuture";
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName(keyName);
+
+        Duration expiration = getExpirationDuration(keyName);
+        return RedisCacheManager.builder(redisConnectionFactory)
+                .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig()
+                        .prefixCacheNameWith(redisPrefix)
+                        .entryTtl(expiration))
+                .build();
+    }
+    @Bean(name = "getCachePolizasPDF")
+    public CacheManager cacheManagerPolizasPDF(RedisConnectionFactory redisConnectionFactory){
+        String keyName = "getCachePolizasPDF";
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName(keyName);
+
+        Duration expiration = getExpirationDuration(keyName);
+        return RedisCacheManager.builder(redisConnectionFactory)
+                .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig()
+                        .prefixCacheNameWith(redisPrefix)
+                        .entryTtl(expiration))
+                .build();
+    }
+    private Duration getExpirationDuration(String keyName) {
+        Optional<RedisTimeEntity> result = redisTimeRepository.findByKeyName(keyName);
         if (result.isEmpty()) {
             return Duration.ofMinutes(720);
         } else {
