@@ -292,21 +292,21 @@ class PolizaWorldServiceImplTest {
     @org.junit.jupiter.api.Test
     void validateSubProductTest() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap);
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap, true);
         Assert.assertTrue(worldMap.isEmpty());
     }
 
     @org.junit.jupiter.api.Test
     void validateSubProductTest2() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap);
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap, true);
         Assert.assertTrue(worldMap.isEmpty());
     }
 
     @org.junit.jupiter.api.Test
     void validateSubProductTest3() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
-        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap);
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap, false);
         Assert.assertTrue(worldMap.isEmpty());
     }
     @Test
