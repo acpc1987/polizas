@@ -24,6 +24,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * <br>PolizaWorldServiceImpl.<br/>
@@ -92,6 +93,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Override
     @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document) {
+        Boolean validateFuture = false;
         LOG.info("Entró a la implementación del servicio consultar polizas");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizas);
         String finalUri = endPointPolizas.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
@@ -104,7 +106,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     header(API_KEY, endPointPolizasApiKey).
                     retrieve().bodyToMono(ArrayList.class).block();
 
-            policyDTO = this.validateService(response);
+            policyDTO = this.validateService(response, validateFuture);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             policyDTO = this.badRequest(err);
@@ -115,7 +117,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
 
-    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap world) {
+    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap world, Boolean validateFuture) {
 
         ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
         mobileSubWorld.forEach(subMap
@@ -141,7 +143,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
                     String codSecc = String.valueOf(polizaMap.get(MOBILITY_CODSECC_KEY));
 
-                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap);
+                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap, validateFuture);
                     LOG.info("Parámetros de póliza: {}", String.valueOf(polizasMap));
                 });
 
@@ -174,7 +176,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return bcProductRepository.findAll();
     }
 
-    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap) {
+    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap, Boolean validateFuture) {
         LOG.info("Entró a validar productos y subproductos de la póliza");
 
         BcProductEntity bcProductEntity;
@@ -198,9 +200,15 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             subProductInfo.put("mcaOfiVirtualSubProd", bcProductEntity.isMcaOfiVirtualSubProd());
             subProductInfo.put("carousel", bcProductEntity.isCarousel());
             subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
-            subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
-            subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
             subProductInfo.put("futureValidity", bcProductEntity.isFutureValidity());
+
+            if (validateFuture) {
+                subProductInfo.put("greenButton", false);
+                subProductInfo.put("scheduledServices", false);
+            }else {
+                subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
+                subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
+            }
 
             polizaMap.putAll(subProductInfo);
         }
@@ -208,6 +216,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Override
     @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
+        Boolean validateFuture = true;
         LOG.info("Entró a la implementación del servicio consultar polizas futuras");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
         String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
@@ -223,7 +232,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     .bodyToMono(ArrayList.class)
                     .block();
 
-            policyDTO = this.validateService(response);
+            policyDTO = this.validateService(response, validateFuture);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             policyDTO = this.badRequest(err);
@@ -234,27 +243,31 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
 
-    private PolicyDTO validateService(ArrayList response){
+    private PolicyDTO validateService(ArrayList response, Boolean validateFuture){
         PolicyDTO policyDTO = new PolicyDTO();
         LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
-        if (response != null) {
 
+        if (response != null) {
             LOG.info("Inicia proceso de validar respuesta");
 
             List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
             LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
 
-            response.forEach(map
-                    -> {
-                var world = (LinkedHashMap) map;
-                if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
-                    LOG.info("Encontro poliza de movilidad");
-                    this.validateResponse(lstProductsAndSubProducts, world);
-                }
+            List<LinkedHashMap> filteredResponse = (List<LinkedHashMap>) response.stream()
+                    .filter(map -> {
+                        var world = (LinkedHashMap) map;
+                        return world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD);
+                    })
+                    .collect(Collectors.toList());
+
+            filteredResponse.forEach(map -> {
+                this.validateResponse(lstProductsAndSubProducts, map, validateFuture);
             });
-            LOG.info("Respuesta validada: {}", String.valueOf(response));
-            policyDTO.setPolicys(response);
+
+            LOG.info("Respuesta validada: {}", String.valueOf(filteredResponse));
+            policyDTO.setPolicys(filteredResponse);
         }
+
         return policyDTO;
     }
     private PolicyDTO badRequest(org.springframework.web.reactive.function.client.WebClientResponseException err){
