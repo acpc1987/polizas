@@ -1,6 +1,8 @@
 package com.segurosbolivar.polizas.service.impl;
 
+import com.bolivar.error.handling.exception.BolivarBusinessException;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
+import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.impl.PolizaWorldServiceImpl;
 import org.junit.Assert;
@@ -8,17 +10,28 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DefaultDataBuffer;
+import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.ExchangeFunction;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -410,52 +423,110 @@ class PolizaWorldServiceImplTest {
     @org.junit.jupiter.api.Test
     void whenGetPoliciesFutureThenReturnPoliciesAndProductsByClient() {
 
-        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
-        LinkedHashMap<String, String> header = new LinkedHashMap<>();
-        header.put("code", "200");
-        header.put("status", "Success");
-        LinkedHashMap<String, String> data = new LinkedHashMap<>();
-        data.put("placa", "HTU578");
-        data.put("marca", "NISSAN");
-        data.put("linea", "SENTRA");
-        data.put("modelo", "2014");
-        LinkedHashMap<String, LinkedHashMap<String, String>> plateInfo = new LinkedHashMap<>();
-        plateInfo.put("dataHeader", header);
-        plateInfo.put("data", data);
+            Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+            LinkedHashMap<String, String> header = new LinkedHashMap<>();
+            header.put("code", "200");
+            header.put("status", "Success");
+            LinkedHashMap<String, String> data = new LinkedHashMap<>();
+            data.put("placa", "HTU578");
+            data.put("marca", "NISSAN");
+            data.put("linea", "SENTRA");
+            data.put("modelo", "2014");
+            LinkedHashMap<String, LinkedHashMap<String, String>> plateInfo = new LinkedHashMap<>();
+            plateInfo.put("dataHeader", header);
+            plateInfo.put("data", data);
 
-        Mockito.doReturn(plateInfo).when(polizaWorldService).getInfoPlate(PLATE_TEST);
-        Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+            Mockito.doReturn(plateInfo).when(polizaWorldService).getInfoPlate(PLATE_TEST);
+            Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+                    .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                            .header(CONTENT_TYPE, APP_JSON)
+                            .body("[\n"
+                                    + "  {\n"
+                                    + "    \"nombreMundo\": \"VEHICULOS\",\n"
+                                    + "    \"subMundos\": [\n"
+                                    + "      {\n"
+                                    + "        \"nombreSubMundo\": \"VEHICULOS\",\n"
+                                    + "        \"riesgos\": [\n"
+                                    + "          {\n"
+                                    + "            \"nombreRiesgo\": \"HTU578\",\n"
+                                    + "            \"identificacionRiesgo\": \"HTU578\",\n"
+                                    + "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n"
+                                    + "            \"polizas\": [\n"
+                                    + "              {\n"
+                                    + "                \"codCia\": 3,\n"
+                                    + "                \"codSecc\": \"1\",\n"
+                                    + "                \"nombreSecc\": \"AUTOMOVILES\"\n"
+                                    + "              }\n"
+                                    + "            ]\n"
+                                    + "          }\n"
+                                    + "        ]\n"
+                                    + "      }\n"
+                                    + "    ]\n"
+                                    + "  }\n"
+                                    + "]")
+                            .build()));
+
+            Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+
+            var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+            Assert.assertFalse(response.isHasErrors());
+    }
+
+    @Test
+    public void getSoatBase64ToPDF_OK() throws Exception {
+        File path = new File("src/test/java/com/segurosbolivar/polizas/SOAT.pdf");
+        byte[] bytes = this.getByteFromFile(path);
+        DefaultDataBuffer dataBuffer = DefaultDataBufferFactory.sharedInstance.wrap(ByteBuffer.wrap(bytes));
+        Flux<DataBuffer> body = Flux.just(dataBuffer);
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizas", "/base");
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
-                        .body("[\n"
-                                + "  {\n"
-                                + "    \"nombreMundo\": \"VEHICULOS\",\n"
-                                + "    \"subMundos\": [\n"
-                                + "      {\n"
-                                + "        \"nombreSubMundo\": \"VEHICULOS\",\n"
-                                + "        \"riesgos\": [\n"
-                                + "          {\n"
-                                + "            \"nombreRiesgo\": \"HTU578\",\n"
-                                + "            \"identificacionRiesgo\": \"HTU578\",\n"
-                                + "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n"
-                                + "            \"polizas\": [\n"
-                                + "              {\n"
-                                + "                \"codCia\": 3,\n"
-                                + "                \"codSecc\": \"1\",\n"
-                                + "                \"nombreSecc\": \"AUTOMOVILES\"\n"
-                                + "              }\n"
-                                + "            ]\n"
-                                + "          }\n"
-                                + "        ]\n"
-                                + "      }\n"
-                                + "    ]\n"
-                                + "  }\n"
-                                + "]")
-                        .build()));
-
-        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
-
-        var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
-        Assert.assertFalse(response.isHasErrors());
+                        .body(body).build()));
+        SoatRequest soatRequest = new SoatRequest();
+        soatRequest.setCompania("3");
+        soatRequest.setEndoso("0");
+        soatRequest.setNumeroPoliza("1004100067703");
+        soatRequest.setRamo("315");
+        soatRequest.setRiesgo("1");
+        soatRequest.setSeccion("310");
+        soatRequest.setSecuPoliza("29744807723");
+        soatRequest.setTipoPoliza("0");
+        soatRequest.setUsuario("79417851");
+        String response = polizaWorldService.getPolizasBase64ToPDF(soatRequest);
+        Assert.assertNotNull(response);
+    }
+    @Test
+    public void getSoatBase64ToPDF_exception() throws IOException {
+        byte[] bytes = "foo".getBytes(StandardCharsets.UTF_8);
+        DefaultDataBuffer dataBuffer = DefaultDataBufferFactory.sharedInstance.wrap(ByteBuffer.wrap(bytes));
+        Flux<DataBuffer> body = Flux.just(dataBuffer);
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizas", "/base");
+        Mockito.when(exchangeFunction.exchange(Mockito.any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body(body).build()));
+        SoatRequest soatRequest = new SoatRequest();
+        soatRequest.setCompania("3");
+        soatRequest.setEndoso("0");
+        soatRequest.setNumeroPoliza("1004100067703");
+        soatRequest.setRamo("315");
+        soatRequest.setRiesgo("1");;
+        soatRequest.setSeccion("310");
+        soatRequest.setSecuPoliza("29744807723");
+        soatRequest.setTipoPoliza("0");
+        soatRequest.setUsuario("79417851");
+        BolivarBusinessException exception = assertThrows(BolivarBusinessException.class, () -> polizaWorldService.getPolizasBase64ToPDF(soatRequest));
+        assertEquals("El servicio consumido generarpolizaspdf del repositorio comunes-poliza-ms retornó error", exception.getMensaje());
+    }
+    private static byte[] getByteFromFile(File file) throws IOException {
+        byte[] arr;
+        try ( FileInputStream fl = new FileInputStream(file)) {
+            arr = new byte[(int) file.length()];
+            fl.read(arr);
+        }
+        return arr;
     }
 }
