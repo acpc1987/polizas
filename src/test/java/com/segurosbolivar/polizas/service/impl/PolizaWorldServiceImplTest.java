@@ -84,7 +84,22 @@ class PolizaWorldServiceImplTest {
         bcProductEntity.setMyInsurance(true);
         bcProductEntity.setGreenButton(true);
         bcProductEntity.setScheduledServices(true);
+        bcProductEntity.setFutureValidity(true);
         subProductInfo.add(bcProductEntity);
+        BcProductEntity bcProductEntity1 = new BcProductEntity();
+        bcProductEntity1.setCodSecc("310");
+        bcProductEntity1.setProductCode("250");
+        bcProductEntity1.setProductName("NUEVO PRODUCTO AUTOMOVILES");
+        bcProductEntity1.setSubProductCode("251");
+        bcProductEntity1.setSubProductName("VEHICULOS");
+        bcProductEntity1.setMcaOfiVirtualProd(true);
+        bcProductEntity1.setMcaOfiVirtualSubProd(true);
+        bcProductEntity1.setCarousel(true);
+        bcProductEntity1.setMyInsurance(true);
+        bcProductEntity1.setGreenButton(false);
+        bcProductEntity1.setScheduledServices(false);
+        bcProductEntity1.setFutureValidity(false);
+        subProductInfo.add(bcProductEntity1);
     }
 
     @org.junit.jupiter.api.Test
@@ -295,7 +310,13 @@ class PolizaWorldServiceImplTest {
     void validateSubProductTest() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap, true);
-        Assert.assertTrue(worldMap.isEmpty());
+        Assert.assertFalse(worldMap.isEmpty());
+    }
+    @org.junit.jupiter.api.Test
+    void validateSubProductTestfalse() {
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap, false);
+        Assert.assertFalse(worldMap.isEmpty());
     }
 
     @org.junit.jupiter.api.Test
@@ -304,12 +325,24 @@ class PolizaWorldServiceImplTest {
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap, true);
         Assert.assertTrue(worldMap.isEmpty());
     }
+    @org.junit.jupiter.api.Test
+    void validateSubProductTest2false() {
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap, false);
+        Assert.assertTrue(worldMap.isEmpty());
+    }
 
     @org.junit.jupiter.api.Test
     void validateSubProductTest3() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap, true);
+        Assert.assertFalse(worldMap.isEmpty());
+    }
+    @org.junit.jupiter.api.Test
+    void validateSubProductTest3false() {
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap, false);
-        Assert.assertTrue(worldMap.isEmpty());
+        Assert.assertFalse(worldMap.isEmpty());
     }
     @Test
     void whenGetPolizasFutureThenReturnPolizasByCLient() {
@@ -395,14 +428,20 @@ class PolizaWorldServiceImplTest {
                                 + "]")
                         .build()));
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
-        var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+        var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
         Assert.assertFalse(response.isHasErrors());
     }
     @org.junit.jupiter.api.Test
     void whenGetPolizasFutureThenReturnFailPolizasByCLient() {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(RuntimeException.class);
-        var responseFailOne = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+        var responseFailOne = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
         Assert.assertTrue(responseFailOne.isHasErrors());
     }
 
@@ -410,7 +449,10 @@ class PolizaWorldServiceImplTest {
     void whenGetPolizasFutureThenReturnFailWebClientPolizasByCLient() {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(new org.springframework.web.reactive.function.client.WebClientResponseException(500, "Server exception", null, null, null));
-        var responseFailOne = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+        var responseFailOne = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
         Assert.assertTrue(responseFailOne.isHasErrors());
     }
 
@@ -422,7 +464,10 @@ class PolizaWorldServiceImplTest {
                 .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
                         .header(CONTENT_TYPE, APP_JSON)
                         .build()));
-        var responseEmpty = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+        var responseEmpty = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
         Assert.assertTrue(responseEmpty.getBody() != null);
     }
 
@@ -473,8 +518,10 @@ class PolizaWorldServiceImplTest {
                             .build()));
 
             Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
-
-            var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+            LocalDate futureDate = LocalDate.now().plusDays(5);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            String futureDateString = futureDate.format(formatter);
+            var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
             Assert.assertFalse(response.isHasErrors());
     }
 
