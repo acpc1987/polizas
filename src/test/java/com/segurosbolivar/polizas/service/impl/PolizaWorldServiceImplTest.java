@@ -27,6 +27,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -353,7 +355,11 @@ class PolizaWorldServiceImplTest {
                                 + "]")
                         .build()));
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
-        var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, "2024-05-13");
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+
+        var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
         Assert.assertFalse(response.isHasErrors());
     }
     @org.junit.jupiter.api.Test
