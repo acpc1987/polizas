@@ -23,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -216,12 +218,12 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Override
     @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
-        Boolean validateFuture = true;
         LOG.info("Entró a la implementación del servicio consultar polizas futuras");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
         String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
         LOG.info("Url del servicio con parámetros: {}", finalUrl);
         PolicyDTO policyDTO;
+
         try {
             LOG.info("Inicia llamado al servicio de consultar pólizas V3");
             var response = getWebClient().get()
@@ -231,6 +233,12 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     .retrieve()
                     .bodyToMono(ArrayList.class)
                     .block();
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate consultDate = LocalDate.parse(dateConsult, formatter);
+            LocalDate currentDate = LocalDate.now();
+
+            Boolean validateFuture = consultDate.isAfter(currentDate);
 
             policyDTO = this.validateService(response, validateFuture);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
@@ -246,28 +254,38 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private PolicyDTO validateService(ArrayList response, Boolean validateFuture){
         PolicyDTO policyDTO = new PolicyDTO();
         LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
-
         if (response != null) {
             LOG.info("Inicia proceso de validar respuesta");
 
             List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
             LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
+            if (validateFuture){
+                List<LinkedHashMap> filteredResponse = (List<LinkedHashMap>) response.stream()
+                        .filter(map -> {
+                            var world = (LinkedHashMap) map;
+                            return world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD);
+                        })
+                        .collect(Collectors.toList());
 
-            List<LinkedHashMap> filteredResponse = (List<LinkedHashMap>) response.stream()
-                    .filter(map -> {
-                        var world = (LinkedHashMap) map;
-                        return world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD);
-                    })
-                    .collect(Collectors.toList());
+                filteredResponse.forEach(map -> {
+                    this.validateResponse(lstProductsAndSubProducts, map, validateFuture);
+                });
 
-            filteredResponse.forEach(map -> {
-                this.validateResponse(lstProductsAndSubProducts, map, validateFuture);
-            });
-
-            LOG.info("Respuesta validada: {}", String.valueOf(filteredResponse));
-            policyDTO.setPolicys(filteredResponse);
+                LOG.info("Respuesta validada: {}", String.valueOf(filteredResponse));
+                policyDTO.setPolicys(filteredResponse);
+            } else {
+                response.forEach(map
+                        -> {
+                    var world = (LinkedHashMap) map;
+                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
+                        LOG.info("Encontro poliza de movilidad");
+                        this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
+                    }
+                });
+                    LOG.info("Respuesta validada: {}", String.valueOf(response));
+                    policyDTO.setPolicys(response);
+            }
         }
-
         return policyDTO;
     }
     private PolicyDTO badRequest(org.springframework.web.reactive.function.client.WebClientResponseException err){
