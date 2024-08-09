@@ -175,6 +175,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                         filteredResponse.add(world);
                     } else {
                         world = new LinkedHashMap<>();
+                        filteredResponse.add(world);
                     }
                 });
 
@@ -255,16 +256,16 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     .findAny()
                     .orElse(null);
         } else {
-            if (!codSecc.equals("null")) {
-                bcProductEntity = lstProductsAndSubProducts.stream()
-                        .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc))
-                        .findAny()
-                        .orElse(null);
-            } else {
-                LOG.info("Producto o subproducto no tiene validez futura, eliminando del polizaMap.");
-                polizaMap.clear();
-                return;
-            }
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc))
+                    .findAny()
+                    .orElse(null);
+        }
+
+        if (bcProductEntity == null || !bcProductEntity.isFutureValidity()) {
+            LOG.info("Producto o subproducto no tiene validez futura, eliminando del polizaMap.");
+            polizaMap.clear();
+            return;
         }
 
         LinkedHashMap<String, Boolean> subProductInfo = null;
