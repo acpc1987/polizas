@@ -119,102 +119,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
 
-    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap world, Boolean validateFuture) {
-
-        ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
-        mobileSubWorld.forEach(subMap
-                -> {
-            var mobiltyWorld = (LinkedHashMap) subMap;
-
-            var riesgos = (ArrayList) mobiltyWorld.get(MOBILITY_RIESGO_KEY);
-            riesgos.forEach(riesgosMap
-                    -> {
-
-                var riesgoMap = (LinkedHashMap) riesgosMap;
-                var infoPlate = getInfoPlate(String.valueOf(riesgoMap.get(MOBILITY_PLATE_KEY)));
-                if (infoPlate != null) {
-                    riesgoMap.putAll(infoPlate);
-                    LOG.info("Parametros de riesgo: {}", String.valueOf(riesgosMap));
-                }
-
-                LOG.info("Inicia proceso para validar adición de parámetros de productos y subproductos");
-                var polizas = (ArrayList) riesgoMap.get(MOBILITY_POLIZA_KEY);
-                polizas.forEach(polizasMap
-                        -> {
-                    var polizaMap = (LinkedHashMap) polizasMap;
-                    String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
-                    String codSecc = String.valueOf(polizaMap.get(MOBILITY_CODSECC_KEY));
-
-                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap, validateFuture);
-                    LOG.info("Parámetros de póliza: {}", String.valueOf(polizasMap));
-                });
-
-            });
-        });
-
-    }
-
-    public LinkedHashMap getInfoPlate(String plate) {
-        LOG.info("Entro a consultar servicio de placas");
-        String urlRequest = endPointPlates.concat(pathPlate).concat("/".concat(plate));
-        LOG.info("urlRequest: {}", urlRequest);
-        var response = getWebClient().get().uri(urlRequest).
-                header(API_KEY, endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
-        LOG.info("Respuesta del servicio de consultar placas: {}", (new Gson().toJson(response)));
-        LinkedHashMap<String, String> responsePlate = (LinkedHashMap) response.get("data");
-        if (responsePlate != null) {
-            responsePlate.remove(PLATE_KEY);
-        }
-        return responsePlate;
-    }
-
-    public WebClient getWebClient() {
-        return WebClient.builder()
-                .defaultHeader(HttpHeaders.CONTENT_TYPE, MIME_TYPE)
-                .build();
-    }
-
-    private List<BcProductEntity> listaBcProducts() {
-        return bcProductRepository.findAll();
-    }
-
-    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap, Boolean validateFuture) {
-        LOG.info("Entró a validar productos y subproductos de la póliza");
-
-        BcProductEntity bcProductEntity;
-        if (!subProductCode.equals("null")) {
-            bcProductEntity = lstProductsAndSubProducts.stream()
-                    .filter(product -> product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode) && product.isFutureValidity())
-                    .findAny()
-                    .orElse(null);
-        } else {
-            bcProductEntity = lstProductsAndSubProducts.stream()
-                    .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc) && product.isFutureValidity())
-                    .findAny()
-                    .orElse(null);
-        }
-
-        LinkedHashMap<String, Boolean> subProductInfo = null;
-        if (bcProductEntity != null) {
-            LOG.info("Crea lista con información de prod y subprod configurada y se adiciona a la respuesta del sericio de póliza");
-            subProductInfo = new LinkedHashMap<>();
-            subProductInfo.put("mcaOfiVirtualProd", bcProductEntity.isMcaOfiVirtualProd());
-            subProductInfo.put("mcaOfiVirtualSubProd", bcProductEntity.isMcaOfiVirtualSubProd());
-            subProductInfo.put("carousel", bcProductEntity.isCarousel());
-            subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
-            subProductInfo.put("futureValidity", bcProductEntity.isFutureValidity());
-
-            if (validateFuture) {
-                subProductInfo.put("greenButton", false);
-                subProductInfo.put("scheduledServices", false);
-            }else {
-                subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
-                subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
-            }
-
-            polizaMap.putAll(subProductInfo);
-        }
-    }
     @Override
     @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
@@ -259,19 +163,20 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
 
             List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
             LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
-            if (validateFuture){
-                List<LinkedHashMap> filteredResponse = (List<LinkedHashMap>) response.stream()
-                        .filter(map -> {
-                            var world = (LinkedHashMap) map;
-                            return world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD);
-                        })
-                        .collect(Collectors.toList());
+            if (validateFuture) {
+                List<LinkedHashMap> filteredResponse = new ArrayList<>();
 
-                filteredResponse.forEach(map -> {
-                    this.validateResponse(lstProductsAndSubProducts, map, validateFuture);
+                response.forEach(map -> {
+                    var world = (LinkedHashMap) map;
+
+                    this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
+
+                    if (world != null && !world.isEmpty()) {
+                        filteredResponse.add(world);
+                    }
                 });
 
-                LOG.info("Respuesta validada: {}", String.valueOf(filteredResponse));
+                LOG.info("Respuesta validada: {}", filteredResponse);
                 policyDTO.setPolicys(filteredResponse);
             } else {
                 response.forEach(map
@@ -282,11 +187,124 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                         this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
                     }
                 });
-                    LOG.info("Respuesta validada: {}", String.valueOf(response));
-                    policyDTO.setPolicys(response);
+                LOG.info("Respuesta validada: {}", String.valueOf(response));
+                policyDTO.setPolicys(response);
             }
         }
         return policyDTO;
+    }
+
+    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap<String, Object> world, Boolean validateFuture) {
+
+        ArrayList<LinkedHashMap<String, Object>> mobileSubWorld = (ArrayList<LinkedHashMap<String, Object>>) world.get(MOBILITY_SUB_WORLD);
+        mobileSubWorld.forEach(mobilityWorld -> {
+
+            ArrayList<LinkedHashMap<String, Object>> riesgos = (ArrayList<LinkedHashMap<String, Object>>) mobilityWorld.get(MOBILITY_RIESGO_KEY);
+            riesgos.forEach(riesgoMap -> {
+
+                var infoPlate = getInfoPlate(String.valueOf(riesgoMap.get(MOBILITY_PLATE_KEY)));
+                if (infoPlate != null) {
+                    riesgoMap.putAll(infoPlate);
+                    LOG.info("Parámetros de riesgo: {}", riesgoMap);
+                }
+
+                LOG.info("Inicia proceso para validar adición de parámetros de productos y subproductos");
+                ArrayList<LinkedHashMap<String, Object>> polizas = (ArrayList<LinkedHashMap<String, Object>>) riesgoMap.get(MOBILITY_POLIZA_KEY);
+
+                Iterator<LinkedHashMap<String, Object>> iterator = polizas.iterator();
+                while (iterator.hasNext()) {
+                    LinkedHashMap<String, Object> polizaMap = iterator.next();
+                    String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
+                    String codSecc = String.valueOf(polizaMap.get(MOBILITY_CODSECC_KEY));
+
+                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap, validateFuture);
+                    LOG.info("Parámetros de póliza: {}", polizaMap);
+
+                    if (polizaMap == null || polizaMap.isEmpty()) {
+                        iterator.remove();
+                    }
+                }
+
+                if (polizas.isEmpty()) {
+                    LOG.info("No quedan pólizas, se eliminará el submundo de movilidad");
+                    mobilityWorld.put(MOBILITY_RIESGO_KEY, null);
+                }
+            });
+        });
+
+        boolean isEmptyWorld = mobileSubWorld.stream().allMatch(mw -> mw.get(MOBILITY_RIESGO_KEY) == null);
+        if (isEmptyWorld) {
+            LOG.info("No quedan elementos en `mobileSubWorld`, se eliminará el mundo");
+            world.clear();
+        }
+    }
+
+    private List<BcProductEntity> listaBcProducts() {
+        return bcProductRepository.findAll();
+    }
+
+    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap, Boolean validateFuture) {
+        LOG.info("Entró a validar productos y subproductos de la póliza");
+
+        BcProductEntity bcProductEntity;
+        if (!subProductCode.equals("null")) {
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode))
+                    .findAny()
+                    .orElse(null);
+        } else {
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc))
+                    .findAny()
+                    .orElse(null);
+        }
+
+        if (bcProductEntity != null && !bcProductEntity.isFutureValidity()) {
+            LOG.info("Producto o subproducto no tiene validez futura, eliminando del polizaMap.");
+            polizaMap.clear();
+            return;
+        }
+
+        LinkedHashMap<String, Boolean> subProductInfo = null;
+        if (bcProductEntity != null) {
+            LOG.info("Crea lista con información de prod y subprod configurada y se adiciona a la respuesta del servicio de póliza");
+            subProductInfo = new LinkedHashMap<>();
+            subProductInfo.put("mcaOfiVirtualProd", bcProductEntity.isMcaOfiVirtualProd());
+            subProductInfo.put("mcaOfiVirtualSubProd", bcProductEntity.isMcaOfiVirtualSubProd());
+            subProductInfo.put("carousel", bcProductEntity.isCarousel());
+            subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
+            subProductInfo.put("futureValidity", bcProductEntity.isFutureValidity());
+
+            if (validateFuture) {
+                subProductInfo.put("greenButton", false);
+                subProductInfo.put("scheduledServices", false);
+            } else {
+                subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
+                subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
+            }
+
+            polizaMap.putAll(subProductInfo);
+        }
+    }
+
+    public LinkedHashMap getInfoPlate(String plate) {
+        LOG.info("Entro a consultar servicio de placas");
+        String urlRequest = endPointPlates.concat(pathPlate).concat("/".concat(plate));
+        LOG.info("urlRequest: {}", urlRequest);
+        var response = getWebClient().get().uri(urlRequest).
+                header(API_KEY, endPointPlatesApiKey).retrieve().bodyToMono(LinkedHashMap.class).block();
+        LOG.info("Respuesta del servicio de consultar placas: {}", (new Gson().toJson(response)));
+        LinkedHashMap<String, String> responsePlate = (LinkedHashMap) response.get("data");
+        if (responsePlate != null) {
+            responsePlate.remove(PLATE_KEY);
+        }
+        return responsePlate;
+    }
+
+    public WebClient getWebClient() {
+        return WebClient.builder()
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MIME_TYPE)
+                .build();
     }
     private PolicyDTO badRequest(org.springframework.web.reactive.function.client.WebClientResponseException err){
         PolicyDTO policyDTO = new PolicyDTO();
