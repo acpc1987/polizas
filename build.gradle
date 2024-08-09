@@ -18,7 +18,30 @@ configurations {
 }
 
 repositories {
-	mavenCentral()
+    mavenCentral()
+    mavenLocal {
+        url "https://segurosbolivar.jfrog.io/artifactory/commons-gradle-bolivar-core-error-handling-starter-local/"
+        credentials {
+            username "${artifactory_user}"
+            password "${artifactory_password}"
+        }
+    }
+
+    mavenLocal {
+        url "https://segurosbolivar.jfrog.io/artifactory/commons-gradle-bolivar-core-api-doc-starter-local/"
+        credentials {
+            username "${artifactory_user}"
+            password "${artifactory_password}"
+        }
+    }
+
+    maven {
+        url "https://segurosbolivar.jfrog.io/artifactory/jcenter"
+        credentials {
+            username "${artifactory_user}"
+            password "${artifactory_password}"
+        }
+    }
 }
 
 dependencies {
@@ -41,6 +64,8 @@ dependencies {
     implementation 'org.apache.logging.log4j:log4j-core:2.17.1'
     implementation 'org.apache.logging.log4j:log4j-api:2.17.1'
     implementation group: 'org.apache.logging.log4j', name: 'log4j-to-slf4j', version:'2.17.1'
+    implementation group: 'com.bolivar.api.doc', name: 'bolivar-core-api-doc-starter', version: '1.0.0.RELEASE'
+    implementation 'com.bolivar.error.handling:bolivar-core-error-handling-starter:1.0.1.RELEASE'
 	testImplementation('org.springframework.boot:spring-boot-starter-test') {
 		exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
 	}
@@ -62,6 +87,7 @@ sonarqube {
         property "sonar.jacoco.reportPaths", "build/jacoco/test.exec" // allow to automatically run and read reports for coverage
         property "sonar.coverage.jacoco.xmlReportPaths", "build/customJacocoReportDir/test/jacocoTestReport.xml"
         property 'sonar.exclusions', "**/test/java/**, **/common/ExceptionHandler.java, **/common/ConstantesShoppingCar.java, **/common/ShoppingCarServiceApplication.java, **/common/Api.java, **/common/enumerations/**, **/main/java/com/segurosbolivar/config/**"
+        property 'sonar.exclusions', "**/test/java/**, **/main/java/com/segurosbolivar/ComponentsMsApplication.java, **/common/enumerations/**, **/main/java/com/segurosbolivar/config/**"
     }
 }
 

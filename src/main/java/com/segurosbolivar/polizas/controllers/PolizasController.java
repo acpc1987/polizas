@@ -1,12 +1,14 @@
 package com.segurosbolivar.polizas.controllers;
 
 
+import com.bolivar.error.handling.exception.BolivarBusinessException;
 import com.segurosbolivar.PolizasServiceApplication;
 import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
 import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
 import io.swagger.annotations.ApiOperation;
@@ -19,6 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.Arrays;
 
 /**
@@ -71,18 +74,29 @@ public class PolizasController
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
     public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasFuture(@RequestHeader(HttpHeaders.AUTHORIZATION) String token,
-                                                                 @RequestParam(required = true) String fechaCorte){
+                                                                 @RequestParam(required = true) String fechaCorte) {
         LOG.info("Entró al controlador del servicio de consultar Polizas Futuras");
-        try
-        {
+        try {
             UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
             return new ResponseEntity<>(polizaWorldService.getPolizasFuture(userBasicInfoDTO.getDocumentType(), userBasicInfoDTO.getDocument(), fechaCorte), HttpStatus.OK);
-        }
-        catch(Exception err)
-        {
+        } catch (Exception err) {
             LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_FUTURE, err));
-            return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())) ,
+            return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())),
                     null, true), HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @ApiOperation(value = "Metodo que obtiene la información de poliza en base 64 por compania, endoso, numeroPoliza, ramo, riesgo, seccion, secuPoliza, tipoPoliza, usuario", response = ResponseEntity.class)
+    @PostMapping(value = "/getPolizaBase64ToPDF", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @ResponseStatus(value = HttpStatus.OK)
+    @ResponseBody
+    public ResponseEntity<String> getPolizaBase64ToPDF(@Valid @RequestBody SoatRequest soatRequest,
+                                                      @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws BolivarBusinessException {
+
+        LOG.info("Entró al controlador del servicio de descarga de PDF:");
+        UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
+        soatRequest.setUsuario(userBasicInfoDTO.document);
+
+        return new ResponseEntity<>(polizaWorldService.getPolizasBase64ToPDF(soatRequest), HttpStatus.OK);
     }
 }
