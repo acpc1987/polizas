@@ -344,6 +344,12 @@ class PolizaWorldServiceImplTest {
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap, false);
         Assert.assertFalse(worldMap.isEmpty());
     }
+    @org.junit.jupiter.api.Test
+    void validateSubProductTest4false() {
+        LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
+        polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "null", worldMap, false);
+        Assert.assertTrue(worldMap.isEmpty());
+    }
     @Test
     void whenGetPolizasFutureThenReturnPolizasByCLient() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
