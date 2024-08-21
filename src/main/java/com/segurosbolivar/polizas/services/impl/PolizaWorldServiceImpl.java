@@ -23,7 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * <br>PolizaWorldServiceImpl.<br/>
@@ -92,6 +95,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Override
     @Cacheable(value = ":polizas:getPolizasWorld", cacheManager = "getCachePolizas", key = "{#documentType,#document}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasBolivarWorlds(String documentType, String document) {
+        Boolean validateFuture = false;
         LOG.info("Entró a la implementación del servicio consultar polizas");
         LOG.info("Url del servicio sin parámetros: {}", endPointPolizas);
         String finalUri = endPointPolizas.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)));
@@ -104,7 +108,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     header(API_KEY, endPointPolizasApiKey).
                     retrieve().bodyToMono(ArrayList.class).block();
 
-            policyDTO = this.validateService(response);
+            policyDTO = this.validateService(response, validateFuture);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             policyDTO = this.badRequest(err);
@@ -115,39 +119,175 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         }
     }
 
-    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap world) {
+    @Override
+    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
+    public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
+        LOG.info("Entró a la implementación del servicio consultar polizas futuras");
+        LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
+        String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
+        LOG.info("Url del servicio con parámetros: {}", finalUrl);
+        PolicyDTO policyDTO;
 
-        ArrayList mobileSubWorld = ((ArrayList) world.get(MOBILITY_SUB_WORLD));
-        mobileSubWorld.forEach(subMap
-                -> {
-            var mobiltyWorld = (LinkedHashMap) subMap;
+        try {
+            LOG.info("Inicia llamado al servicio de consultar pólizas V3");
+            var response = getWebClient().get()
+                    .uri(finalUrl)
+                    .header(API_KEY, endPointPolizasApiKey)
+                    .header(X_OP, paramXOP)
+                    .retrieve()
+                    .bodyToMono(ArrayList.class)
+                    .block();
 
-            var riesgos = (ArrayList) mobiltyWorld.get(MOBILITY_RIESGO_KEY);
-            riesgos.forEach(riesgosMap
-                    -> {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate consultDate = LocalDate.parse(dateConsult, formatter);
+            LocalDate currentDate = LocalDate.now();
 
-                var riesgoMap = (LinkedHashMap) riesgosMap;
+            Boolean validateFuture = consultDate.isAfter(currentDate);
+
+            policyDTO = this.validateService(response, validateFuture);
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
+            policyDTO = this.badRequest(err);
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        } catch (Exception err) {
+            policyDTO = this.internalServerError(err);
+            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        }
+    }
+
+    private PolicyDTO validateService(ArrayList response, Boolean validateFuture){
+        PolicyDTO policyDTO = new PolicyDTO();
+        LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
+        if (response != null) {
+            LOG.info("Inicia proceso de validar respuesta");
+
+            List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
+            LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
+            if (validateFuture) {
+                List<LinkedHashMap> filteredResponse = new ArrayList<>();
+
+                response.forEach(map -> {
+                    var world = (LinkedHashMap) map;
+
+                    this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
+
+                    if (world != null && !world.isEmpty()) {
+                        filteredResponse.add(world);
+                    } else {
+                        world = new LinkedHashMap<>();
+                        filteredResponse.add(world);
+                    }
+                });
+
+                LOG.info("Respuesta validada: {}", filteredResponse);
+                policyDTO.setPolicys(filteredResponse);
+            } else {
+                response.forEach(map
+                        -> {
+                    var world = (LinkedHashMap) map;
+                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
+                        LOG.info("Encontro poliza de movilidad");
+                        this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
+                    }
+                });
+                LOG.info("Respuesta validada: {}", String.valueOf(response));
+                policyDTO.setPolicys(response);
+            }
+        }
+        return policyDTO;
+    }
+
+    public void validateResponse(List<BcProductEntity> lstProductsAndSubProducts, LinkedHashMap<String, Object> world, Boolean validateFuture) {
+
+        ArrayList<LinkedHashMap<String, Object>> mobileSubWorld = (ArrayList<LinkedHashMap<String, Object>>) world.get(MOBILITY_SUB_WORLD);
+        mobileSubWorld.forEach(mobilityWorld -> {
+
+            ArrayList<LinkedHashMap<String, Object>> riesgos = (ArrayList<LinkedHashMap<String, Object>>) mobilityWorld.get(MOBILITY_RIESGO_KEY);
+            riesgos.forEach(riesgoMap -> {
+
                 var infoPlate = getInfoPlate(String.valueOf(riesgoMap.get(MOBILITY_PLATE_KEY)));
                 if (infoPlate != null) {
                     riesgoMap.putAll(infoPlate);
-                    LOG.info("Parametros de riesgo: {}", String.valueOf(riesgosMap));
+                    LOG.info("Parámetros de riesgo: {}", riesgoMap);
                 }
 
                 LOG.info("Inicia proceso para validar adición de parámetros de productos y subproductos");
-                var polizas = (ArrayList) riesgoMap.get(MOBILITY_POLIZA_KEY);
-                polizas.forEach(polizasMap
-                        -> {
-                    var polizaMap = (LinkedHashMap) polizasMap;
+                ArrayList<LinkedHashMap<String, Object>> polizas = (ArrayList<LinkedHashMap<String, Object>>) riesgoMap.get(MOBILITY_POLIZA_KEY);
+
+                Iterator<LinkedHashMap<String, Object>> iterator = polizas.iterator();
+                while (iterator.hasNext()) {
+                    LinkedHashMap<String, Object> polizaMap = iterator.next();
                     String subProductCode = String.valueOf(polizaMap.get(MOBILITY_SUBPRODUCT_CODE_KEY));
                     String codSecc = String.valueOf(polizaMap.get(MOBILITY_CODSECC_KEY));
 
-                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap);
-                    LOG.info("Parámetros de póliza: {}", String.valueOf(polizasMap));
-                });
+                    this.validateProductsAndSubProducts(lstProductsAndSubProducts, codSecc, subProductCode, polizaMap, validateFuture);
+                    LOG.info("Parámetros de póliza: {}", polizaMap);
 
+                    if (polizaMap == null || polizaMap.isEmpty()) {
+                        iterator.remove();
+                    }
+                }
+
+                if (polizas.isEmpty()) {
+                    LOG.info("No quedan pólizas, se eliminará el submundo de movilidad");
+                    mobilityWorld.put(MOBILITY_RIESGO_KEY, null);
+                }
             });
         });
 
+        boolean isEmptyWorld = mobileSubWorld.stream().allMatch(mw -> mw.get(MOBILITY_RIESGO_KEY) == null);
+        if (isEmptyWorld) {
+            LOG.info("No quedan elementos en `mobileSubWorld`, se eliminará el mundo");
+            world.clear();
+        }
+    }
+
+    private List<BcProductEntity> listaBcProducts() {
+        return bcProductRepository.findAll();
+    }
+
+    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap, Boolean validateFuture) {
+        LOG.info("Entró a validar productos y subproductos de la póliza");
+
+        BcProductEntity bcProductEntity;
+        if (!subProductCode.equals("null")) {
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode))
+                    .findAny()
+                    .orElse(null);
+        } else {
+            bcProductEntity = lstProductsAndSubProducts.stream()
+                    .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc))
+                    .findAny()
+                    .orElse(null);
+        }
+
+        if (bcProductEntity == null || !bcProductEntity.isFutureValidity()) {
+            LOG.info("Producto o subproducto no tiene validez futura, eliminando del polizaMap.");
+            polizaMap.clear();
+            return;
+        }
+
+        LinkedHashMap<String, Boolean> subProductInfo = null;
+        if (bcProductEntity != null) {
+            LOG.info("Crea lista con información de prod y subprod configurada y se adiciona a la respuesta del servicio de póliza");
+            subProductInfo = new LinkedHashMap<>();
+            subProductInfo.put("mcaOfiVirtualProd", bcProductEntity.isMcaOfiVirtualProd());
+            subProductInfo.put("mcaOfiVirtualSubProd", bcProductEntity.isMcaOfiVirtualSubProd());
+            subProductInfo.put("carousel", bcProductEntity.isCarousel());
+            subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
+            subProductInfo.put("futureValidity", bcProductEntity.isFutureValidity());
+
+            if (validateFuture) {
+                subProductInfo.put("greenButton", false);
+                subProductInfo.put("scheduledServices", false);
+            } else {
+                subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
+                subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
+            }
+
+            polizaMap.putAll(subProductInfo);
+        }
     }
 
     public LinkedHashMap getInfoPlate(String plate) {
@@ -168,94 +308,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return WebClient.builder()
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MIME_TYPE)
                 .build();
-    }
-
-    private List<BcProductEntity> listaBcProducts() {
-        return bcProductRepository.findAll();
-    }
-
-    public void validateProductsAndSubProducts(List<BcProductEntity> lstProductsAndSubProducts, String codSecc, String subProductCode, LinkedHashMap polizaMap) {
-        LOG.info("Entró a validar productos y subproductos de la póliza");
-
-        BcProductEntity bcProductEntity;
-        if (!subProductCode.equals("null")) {
-            bcProductEntity = lstProductsAndSubProducts.stream()
-                    .filter(product -> product.getSubProductCode() != null && product.getSubProductCode().equals(subProductCode) && product.isFutureValidity())
-                    .findAny()
-                    .orElse(null);
-        } else {
-            bcProductEntity = lstProductsAndSubProducts.stream()
-                    .filter(product -> product.getCodSecc() != null && product.getCodSecc().equals(codSecc) && product.isFutureValidity())
-                    .findAny()
-                    .orElse(null);
-        }
-
-        LinkedHashMap<String, Boolean> subProductInfo = null;
-        if (bcProductEntity != null) {
-            LOG.info("Crea lista con información de prod y subprod configurada y se adiciona a la respuesta del sericio de póliza");
-            subProductInfo = new LinkedHashMap<>();
-            subProductInfo.put("mcaOfiVirtualProd", bcProductEntity.isMcaOfiVirtualProd());
-            subProductInfo.put("mcaOfiVirtualSubProd", bcProductEntity.isMcaOfiVirtualSubProd());
-            subProductInfo.put("carousel", bcProductEntity.isCarousel());
-            subProductInfo.put("myInsurance", bcProductEntity.isMyInsurance());
-            subProductInfo.put("greenButton", bcProductEntity.isGreenButton());
-            subProductInfo.put("scheduledServices", bcProductEntity.isScheduledServices());
-            subProductInfo.put("futureValidity", bcProductEntity.isFutureValidity());
-
-            polizaMap.putAll(subProductInfo);
-        }
-    }
-    @Override
-    @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
-    public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
-        LOG.info("Entró a la implementación del servicio consultar polizas futuras");
-        LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
-        String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
-        LOG.info("Url del servicio con parámetros: {}", finalUrl);
-        PolicyDTO policyDTO;
-        try {
-            LOG.info("Inicia llamado al servicio de consultar pólizas V3");
-            var response = getWebClient().get()
-                    .uri(finalUrl)
-                    .header(API_KEY, endPointPolizasApiKey)
-                    .header(X_OP, paramXOP)
-                    .retrieve()
-                    .bodyToMono(ArrayList.class)
-                    .block();
-
-            policyDTO = this.validateService(response);
-            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
-        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
-            policyDTO = this.badRequest(err);
-            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
-        } catch (Exception err) {
-            policyDTO = this.internalServerError(err);
-            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
-        }
-    }
-
-    private PolicyDTO validateService(ArrayList response){
-        PolicyDTO policyDTO = new PolicyDTO();
-        LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
-        if (response != null) {
-
-            LOG.info("Inicia proceso de validar respuesta");
-
-            List<BcProductEntity> lstProductsAndSubProducts = listaBcProducts();
-            LOG.info("Lista productos y subproductos configurados: {}", (new Gson().toJson(lstProductsAndSubProducts)));
-
-            response.forEach(map
-                    -> {
-                var world = (LinkedHashMap) map;
-                if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
-                    LOG.info("Encontro poliza de movilidad");
-                    this.validateResponse(lstProductsAndSubProducts, world);
-                }
-            });
-            LOG.info("Respuesta validada: {}", String.valueOf(response));
-            policyDTO.setPolicys(response);
-        }
-        return policyDTO;
     }
     private PolicyDTO badRequest(org.springframework.web.reactive.function.client.WebClientResponseException err){
         PolicyDTO policyDTO = new PolicyDTO();
