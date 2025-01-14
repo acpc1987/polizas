@@ -1,11 +1,16 @@
 package com.segurosbolivar.polizas.service.impl;
 
 import com.bolivar.error.handling.exception.BolivarBusinessException;
+import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
+import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
+import com.segurosbolivar.polizas.domain.dto.SimonDebtDTO;
+import com.segurosbolivar.polizas.domain.dto.model.ConsultarDeudaSimonResponse;
 import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.impl.PolizaWorldServiceImpl;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -36,7 +41,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 
 class PolizaWorldServiceImplTest {
 
@@ -70,6 +74,7 @@ class PolizaWorldServiceImplTest {
         ReflectionTestUtils.setField(polizaWorldService, "pathPolicy", "/");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
         ReflectionTestUtils.setField(polizaWorldService, "paramXOP", "ac");
+        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasTransversal", "/deuda_simon");
 
         subProductInfo = new ArrayList<>();
         BcProductEntity bcProductEntity = new BcProductEntity();
@@ -148,7 +153,7 @@ class PolizaWorldServiceImplTest {
                         .build()));
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
-        Assert.assertFalse(response.isHasErrors());
+        Assertions.assertFalse(response.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
@@ -185,7 +190,7 @@ class PolizaWorldServiceImplTest {
                         .build()));
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
-        Assert.assertFalse(response.isHasErrors());
+        Assertions.assertFalse(response.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
@@ -206,7 +211,7 @@ class PolizaWorldServiceImplTest {
                                 + "}")
                         .build()));
         var response = polizaWorldService.getInfoPlate(PLATE_TEST);
-        Assert.assertTrue(response.containsKey("linea"));
+        Assertions.assertTrue(response.containsKey("linea"));
     }
 
     @org.junit.jupiter.api.Test
@@ -223,7 +228,7 @@ class PolizaWorldServiceImplTest {
                                 + "}")
                         .build()));
         var response = polizaWorldService.getInfoPlate(PLATE_TEST);
-        Assert.assertNull(response);
+        Assertions.assertNull(response);
     }
 
     @org.junit.jupiter.api.Test
@@ -231,7 +236,7 @@ class PolizaWorldServiceImplTest {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(RuntimeException.class);
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
-        Assert.assertTrue(responseFailOne.isHasErrors());
+        Assertions.assertTrue(responseFailOne.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
@@ -239,7 +244,7 @@ class PolizaWorldServiceImplTest {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
         Mockito.when(polizaWorldService.getWebClient().get()).thenThrow(new org.springframework.web.reactive.function.client.WebClientResponseException(500, "Server exception", null, null, null));
         var responseFailOne = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
-        Assert.assertTrue(responseFailOne.isHasErrors());
+        Assertions.assertTrue(responseFailOne.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
@@ -251,7 +256,7 @@ class PolizaWorldServiceImplTest {
                         .header(CONTENT_TYPE, APP_JSON)
                         .build()));
         var responseEmpty = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
-        Assert.assertTrue(responseEmpty.getBody() != null);
+        Assertions.assertTrue(responseEmpty.getBody() != null);
     }
 
     @org.junit.jupiter.api.Test
@@ -303,52 +308,52 @@ class PolizaWorldServiceImplTest {
         Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
 
         var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
-        Assert.assertFalse(response.isHasErrors());
+        Assertions.assertFalse(response.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
     void validateSubProductTest() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap, true);
-        Assert.assertFalse(worldMap.isEmpty());
+        Assertions.assertFalse(worldMap.isEmpty());
     }
     @org.junit.jupiter.api.Test
     void validateSubProductTestfalse() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "251", worldMap, false);
-        Assert.assertFalse(worldMap.isEmpty());
+        Assertions.assertFalse(worldMap.isEmpty());
     }
 
     @org.junit.jupiter.api.Test
     void validateSubProductTest2() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap, true);
-        Assert.assertTrue(worldMap.isEmpty());
+        Assertions.assertTrue(worldMap.isEmpty());
     }
     @org.junit.jupiter.api.Test
     void validateSubProductTest2false() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "400", worldMap, false);
-        Assert.assertTrue(worldMap.isEmpty());
+        Assertions.assertTrue(worldMap.isEmpty());
     }
 
     @org.junit.jupiter.api.Test
     void validateSubProductTest3() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap, true);
-        Assert.assertFalse(worldMap.isEmpty());
+        Assertions.assertFalse(worldMap.isEmpty());
     }
     @org.junit.jupiter.api.Test
     void validateSubProductTest3false() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "310", "251", worldMap, false);
-        Assert.assertFalse(worldMap.isEmpty());
+        Assertions.assertFalse(worldMap.isEmpty());
     }
     @org.junit.jupiter.api.Test
     void validateSubProductTest4false() {
         LinkedHashMap<String, Boolean> worldMap = new LinkedHashMap<>();
         polizaWorldService.validateProductsAndSubProducts(subProductInfo, "null", "null", worldMap, false);
-        Assert.assertTrue(worldMap.isEmpty());
+        Assertions.assertTrue(worldMap.isEmpty());
     }
     @Test
     void whenGetPolizasFutureThenReturnPolizasByCLient() {
@@ -399,7 +404,7 @@ class PolizaWorldServiceImplTest {
         String futureDateString = futureDate.format(formatter);
 
         var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
-        Assert.assertFalse(response.isHasErrors());
+        Assertions.assertFalse(response.isHasErrors());
     }
     @org.junit.jupiter.api.Test
     void whenGetPolizasThenReturnPolizasFutureByCLientWitoutPlateInfo() {
@@ -438,7 +443,7 @@ class PolizaWorldServiceImplTest {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String futureDateString = futureDate.format(formatter);
         var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
-        Assert.assertFalse(response.isHasErrors());
+        Assertions.assertFalse(response.isHasErrors());
     }
     @org.junit.jupiter.api.Test
     void whenGetPolizasFutureThenReturnFailPolizasByCLient() {
@@ -448,7 +453,7 @@ class PolizaWorldServiceImplTest {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String futureDateString = futureDate.format(formatter);
         var responseFailOne = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
-        Assert.assertTrue(responseFailOne.isHasErrors());
+        Assertions.assertTrue(responseFailOne.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
@@ -459,7 +464,7 @@ class PolizaWorldServiceImplTest {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String futureDateString = futureDate.format(formatter);
         var responseFailOne = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
-        Assert.assertTrue(responseFailOne.isHasErrors());
+        Assertions.assertTrue(responseFailOne.isHasErrors());
     }
 
     @org.junit.jupiter.api.Test
@@ -474,7 +479,7 @@ class PolizaWorldServiceImplTest {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String futureDateString = futureDate.format(formatter);
         var responseEmpty = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
-        Assert.assertTrue(responseEmpty.getBody() != null);
+        Assertions.assertTrue(responseEmpty.getBody() != null);
     }
 
     @org.junit.jupiter.api.Test
@@ -528,7 +533,7 @@ class PolizaWorldServiceImplTest {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             String futureDateString = futureDate.format(formatter);
             var response = polizaWorldService.getPolizasFuture(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
-            Assert.assertFalse(response.isHasErrors());
+            Assertions.assertFalse(response.isHasErrors());
     }
 
     @Test
@@ -554,7 +559,7 @@ class PolizaWorldServiceImplTest {
         soatRequest.setTipoPoliza("0");
         soatRequest.setUsuario("79417851");
         String response = polizaWorldService.getPolizasBase64ToPDF(soatRequest);
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
     }
     @Test
     public void getSoatBase64ToPDF_exception() throws IOException {
@@ -578,7 +583,7 @@ class PolizaWorldServiceImplTest {
         soatRequest.setTipoPoliza("0");
         soatRequest.setUsuario("79417851");
         BolivarBusinessException exception = assertThrows(BolivarBusinessException.class, () -> polizaWorldService.getPolizasBase64ToPDF(soatRequest));
-        assertEquals("El servicio consumido generarpolizaspdf del repositorio comunes-poliza-ms retornó error", exception.getMensaje());
+        Assertions.assertEquals("El servicio consumido generarpolizaspdf del repositorio comunes-poliza-ms retornó error", exception.getMensaje());
     }
     private static byte[] getByteFromFile(File file) throws IOException {
         byte[] arr;
@@ -587,5 +592,92 @@ class PolizaWorldServiceImplTest {
             fl.read(arr);
         }
         return arr;
+    }
+    /*@Test
+    void whenGetDebtServiceThenReturn_Catch() {
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.BAD_GATEWAY)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body("{}")
+                        .build()));
+
+        SimonDebtDTO simonDebtDTO = new SimonDebtDTO();
+        simonDebtDTO.setReference("3");
+        simonDebtDTO.setOperationType(1);
+        simonDebtDTO.setChannel(1);
+        simonDebtDTO.setInvoice(0);
+        UserBasicInfoDTO userBasicInfoDTO = new UserBasicInfoDTO();
+        userBasicInfoDTO.setDocument("12312");
+        userBasicInfoDTO.setDocumentType("CC");
+        userBasicInfoDTO.setEmail("wqewqdsa");
+        var response = polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO);
+        Assertions.assertNotNull(response);
+    }*/
+    @Test
+    void whenGetDebtServiceThenReturn_OK() {
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        String mockResponseJson = "{"
+                + "  \"debts\": ["
+                + "    {"
+                + "      \"branchCode\": 66,"
+                + "      \"reference\": \"1522524308801\","
+                + "      \"policySequenceNumber\": \"29861415248\","
+                + "      \"productDescription\": \"Poliza - GLOBAL SELECT HEALTH PLAN\","
+                + "      \"paymentType\": \"D\","
+                + "      \"quotationMark\": \"N\","
+                + "      \"lifeSavingsMark\": \"N\","
+                + "      \"invoiceDetailType\": ["
+                + "        {"
+                + "          \"reference\": \"29861415248\","
+                + "          \"branchCode\": 66,"
+                + "          \"invoice\": 1,"
+                + "          \"policySequenceNumber\": \"29861415248\","
+                + "          \"documentType\": \"CC\","
+                + "          \"identificationNumber\": \"1023931865\","
+                + "          \"productCode\": 72198,"
+                + "          \"collectionCode\": \"CC\","
+                + "          \"keyManager\": 1522,"
+                + "          \"installmentNumber\": 1,"
+                + "          \"year\": 1,"
+                + "          \"sectionCode\": 34,"
+                + "          \"policyNumber\": \"1522524308801\","
+                + "          \"debtValue\": 18513842,"
+                + "          \"premiumAmount\": 17541190,"
+                + "          \"companyCode\": 2,"
+                + "          \"companyName\": \"COMPANIA SEGUROS BOLIVAR S.A.\","
+                + "          \"validityDate\": \"2024-01-25\","
+                + "          \"dueDate\": \"2025-01-25\""
+                + "        }"
+                + "      ]"
+                + "    }"
+                + "  ]"
+                + "}";
+
+        Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body(mockResponseJson)
+                        .build()));
+
+        SimonDebtDTO simonDebtDTO = new SimonDebtDTO();
+        simonDebtDTO.setReference("1522524308801");
+        simonDebtDTO.setOperationType(0);
+        simonDebtDTO.setChannel(0);
+        simonDebtDTO.setInvoice(1);
+
+        UserBasicInfoDTO userBasicInfoDTO = new UserBasicInfoDTO();
+        userBasicInfoDTO.setDocument("1023931865");
+        userBasicInfoDTO.setDocumentType("CC");
+        userBasicInfoDTO.setEmail("test@example.com");
+
+        var response = polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO);
+        System.out.println(response);
+
+        Assertions.assertNotNull(response, "La respuesta no debería ser nula.");
+        Assertions.assertNotNull(response.getBody(), "El cuerpo de la respuesta no debería ser nulo.");
+        ConsultarDeudaSimonResponse body = (ConsultarDeudaSimonResponse) response.getBody();
+        Assertions.assertFalse(body.getDebts().isEmpty(), "La lista de deudas no debería estar vacía.");
+        Assertions.assertEquals("1522524308801", body.getDebts().get(0).getReference(), "La referencia no coincide.");
     }
 }

@@ -6,9 +6,12 @@ import com.bolivar.error.handling.model.ExceptionDetailModel;
 import com.google.gson.Gson;
 import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.PolicyDTO;
+import com.segurosbolivar.polizas.domain.dto.SimonDebtDTO;
+import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
+import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
-import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
-import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
+import com.segurosbolivar.polizas.domain.dto.model.*;
 import com.segurosbolivar.polizas.repository.BcProductRepository;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import org.apache.logging.log4j.LogManager;
@@ -20,13 +23,13 @@ import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * <br>PolizaWorldServiceImpl.<br/>
@@ -58,6 +61,8 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private String pathPlate;
     @Value("${polizasServicesPath}")
     private String pathPolicy;
+    @Value("${polizasTransversal}")
+    private String endPointPolizasTransversal;
 
     private static final String MOBILITY_WORLD = "VEHICULOS";
     private static final String MOBILITY_KEY = "nombreMundo";
@@ -83,6 +88,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private static final String ENDOSO = "&endoso=";
     private static final String COMPANIA = "compania=";
     private static final String POLIZAS_PDF = "polizas/Pdf?";
+    private static final String DEBT_SIMON = "deuda_simon";
     private static final Logger LOG = LogManager.getLogger(PolizaWorldServiceImpl.class);
 
     private final BcProductRepository bcProductRepository;
@@ -374,5 +380,36 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     DataBufferUtils.release(dataBuffer);
                     return bytes;
                 }).block();
+    }
+
+    public ResponseDTO<BaseDTO> getDebtService (UserBasicInfoDTO userBasicInfoDTO, SimonDebtDTO simonDebtDTO) {
+        LOG.info("Entró a la implementación del servicio consultar polizas transversal");
+        ResponseDTO responseDTO = new ResponseDTO();
+        String finalUrl = endPointPolizasTransversal.concat(DEBT_SIMON);
+        ConsultDedtSimonRequest consultDedtSimonRequest = new ConsultDedtSimonRequest();
+        consultDedtSimonRequest.setDocumentType(userBasicInfoDTO.getDocumentType());
+        consultDedtSimonRequest.setIdentificationNumber(Integer.parseInt(userBasicInfoDTO.getDocument()));
+        consultDedtSimonRequest.setReference(simonDebtDTO.reference);
+        consultDedtSimonRequest.setOperationType(simonDebtDTO.operationType);
+        consultDedtSimonRequest.setChannel(simonDebtDTO.channel);
+        consultDedtSimonRequest.setInvoice(simonDebtDTO.invoice);
+        ParamsDedtSimonRequest paramsDedtSimonRequest = new ParamsDedtSimonRequest(consultDedtSimonRequest);
+        LOG.info("Url del servicio consultar deuda del cliente en simon: {}", finalUrl);
+        LOG.info("Object {}", new ConsultarDeudaSimonResponse());
+        try {
+            LOG.info("Inicia llamado al servicio de consultar deuda polizas transversal");
+            WebClient client = getWebClient();
+            var responseService = client.post()
+                    .uri(finalUrl)
+                    .body(BodyInserters.fromValue(paramsDedtSimonRequest))
+                    .retrieve()
+                    .bodyToMono(ConsultarDeudaSimonResponse.class)
+                    .block();
+            LOG.info("Respuesta final del servicio: {}", (new Gson().toJson(responseService)));
+            return new ResponseBuilderCommonsAPI(responseService).getResponseDTO();
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
+            LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
+            return new ResponseBuilderCommonsAPI(responseDTO).getResponseDTO();
+        }
     }
 }
