@@ -19,5 +19,5 @@ public interface PolizaWorldService
     ResponseDTO getPolizasBolivarWorlds(String documentType, String document);
     ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult);
     String getPolizasBase64ToPDF(SoatRequest soatRequest);
-    ResponseDTO<BaseDTO> getDebtService(UserBasicInfoDTO userBasicInfoDTO, SimonDebtDTO simonDebtDTO);
+    ResponseDTO<BaseDTO> getDeudaSimon(UserBasicInfoDTO userBasicInfoDTO, SimonDebtDTO simonDebtDTO);
 }

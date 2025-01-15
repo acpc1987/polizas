@@ -256,7 +256,7 @@ paths:
           application/json: "{\"statusCode\": 200}"
         passthroughBehavior: "when_no_match"
 
-  '/polizas/getDebtService':
+  '/polizas/consultaDeudaSimon':
     post:
       operationId: getDebtService
       parameters:
@@ -306,7 +306,7 @@ paths:
         - {authorizerName}: []
       x-amazon-apigateway-integration:
         type: "http"
-        uri: '{uri}/getPolizaBase64ToPDF'
+        uri: '{uri}/consultaDeudaSimon'
         httpMethod: POST
         responses:
           default:
