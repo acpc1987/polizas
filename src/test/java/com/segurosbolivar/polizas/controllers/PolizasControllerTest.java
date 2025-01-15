@@ -112,4 +112,17 @@ class PolizasControllerTest
                 -> polizasController.getPolizaBase64ToPDF(new SoatRequest(), TOKEN));
         assertEquals("ERROR", exception.getMensaje());
     }
+    @Test
+    public void whenGetDebtService_OK() {
+        Mockito.when(polizaWorldService.getDeudaSimon(Mockito.any(), Mockito.any())).thenReturn(new ResponseDTO<>());
+        ResponseEntity<ResponseDTO<BaseDTO>> aBytesOfPDFResponse = polizasController.getDeudaSimon(Mockito.any(), TOKEN);
+        assertEquals(HttpStatus.OK, aBytesOfPDFResponse.getStatusCode());
+    }
+
+    @Test
+    void whenGetDebtService_Exception() {
+        Mockito.when(polizaWorldService.getDeudaSimon(Mockito.any(), Mockito.any())).thenThrow(RuntimeException.class);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getDeudaSimon(Mockito.any(), TOKEN_TEST);
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
+    }
 }
