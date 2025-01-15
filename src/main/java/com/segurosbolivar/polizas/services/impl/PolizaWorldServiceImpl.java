@@ -412,8 +412,17 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             responseDTO.setBody(response);
             return responseDTO;
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
-            LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
-            responseDTO.setErrors(new ArrayList<>());
+            LOG.error("Error en la respuesta del servicio externo: {}, Código de estado: {}, Detalles: {}",
+                    ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(),
+                    err.getStatusCode(),
+                    err.getResponseBodyAsString(),
+                    err);
+
+            ErrorDTO errorDTO = new ErrorDTO(
+                    ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(),
+                    "Error al comunicarse con el servicio externo. Código de estado: " + err.getStatusCode()
+            );
+            responseDTO.addError(errorDTO);
             return responseDTO;
         }
     }
