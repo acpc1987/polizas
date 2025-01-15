@@ -2,8 +2,6 @@ package com.segurosbolivar.polizas.service.impl;
 
 import com.bolivar.error.handling.exception.BolivarBusinessException;
 import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
-import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
-import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.domain.dto.SimonDebtDTO;
 import com.segurosbolivar.polizas.domain.dto.model.ConsultarDeudaSimonResponse;
@@ -37,7 +35,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -593,7 +590,7 @@ class PolizaWorldServiceImplTest {
         }
         return arr;
     }
-    /*@Test
+    @Test
     void whenGetDebtServiceThenReturn_Catch() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
@@ -613,7 +610,7 @@ class PolizaWorldServiceImplTest {
         userBasicInfoDTO.setEmail("wqewqdsa");
         var response = polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO);
         Assertions.assertNotNull(response);
-    }*/
+    }
     @Test
     void whenGetDebtServiceThenReturn_OK() {
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
@@ -646,7 +643,7 @@ class PolizaWorldServiceImplTest {
                 + "          \"premiumAmount\": 17541190,"
                 + "          \"companyCode\": 2,"
                 + "          \"companyName\": \"COMPANIA SEGUROS BOLIVAR S.A.\","
-                + "          \"validityDate\": \"2024-01-25\","
+                + "          \"validityDate\": \"2023-07-31\","
                 + "          \"dueDate\": \"2025-01-25\""
                 + "        }"
                 + "      ]"

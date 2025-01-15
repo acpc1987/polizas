@@ -395,7 +395,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         consultDedtSimonRequest.setInvoice(simonDebtDTO.invoice);
         ParamsDedtSimonRequest paramsDedtSimonRequest = new ParamsDedtSimonRequest(consultDedtSimonRequest);
         LOG.info("Url del servicio consultar deuda del cliente en simon: {}", finalUrl);
-        LOG.info("Object {}", new ConsultarDeudaSimonResponse());
         try {
             LOG.info("Inicia llamado al servicio de consultar deuda polizas transversal");
             WebClient client = getWebClient();
@@ -403,13 +402,18 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     .uri(finalUrl)
                     .body(BodyInserters.fromValue(paramsDedtSimonRequest))
                     .retrieve()
-                    .bodyToMono(ConsultarDeudaSimonResponse.class)
+                    .bodyToMono(String.class)
                     .block();
             LOG.info("Respuesta final del servicio: {}", (new Gson().toJson(responseService)));
-            return new ResponseBuilderCommonsAPI(responseService).getResponseDTO();
+            Gson gson = new Gson();
+            String jsonResponse = responseService;
+            ConsultarDeudaSimonResponse response = gson.fromJson(jsonResponse, ConsultarDeudaSimonResponse.class);
+            responseDTO.setBody(response);
+            return responseDTO;
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             LOG.error(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription(), err);
-            return new ResponseBuilderCommonsAPI(responseDTO).getResponseDTO();
+            responseDTO.setErrors(new ArrayList<>());
+            return responseDTO;
         }
     }
 }

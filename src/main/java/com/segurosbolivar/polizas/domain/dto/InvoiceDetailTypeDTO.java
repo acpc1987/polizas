@@ -100,11 +100,11 @@ public class InvoiceDetailTypeDTO extends BaseDTO {
     private String companyNit;
 
     @Schema(name = "validityDate", description = "Fecha de vigencia", type = "Date", example = "2023-07-31")
-    private LocalDate validityDate;
+    private String validityDate;
 
     @Schema(name = "dueDate", description = "Fecha de vencimiento", type = "Date", example = "2023-07-31")
-    private LocalDate dueDate;
+    private String dueDate;
 
     @Schema(name = "equipmentDate", description = "Fecha del equipo", type = "Date", example = "2023-07-31")
-    private LocalDate equipmentDate;
+    private String equipmentDate;
 }
