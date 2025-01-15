@@ -400,7 +400,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             WebClient client = getWebClient();
             var responseService = client.post()
                     .uri(finalUrl)
-                    .header(API_KEY, endPointPolizasApiKey)
+                    .header(API_KEY, endPointPlatesApiKey)
                     .body(BodyInserters.fromValue(paramsDedtSimonRequest))
                     .retrieve()
                     .bodyToMono(String.class)
