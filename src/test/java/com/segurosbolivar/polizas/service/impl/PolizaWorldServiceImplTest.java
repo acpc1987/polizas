@@ -608,7 +608,7 @@ class PolizaWorldServiceImplTest {
         userBasicInfoDTO.setDocument("12312");
         userBasicInfoDTO.setDocumentType("CC");
         userBasicInfoDTO.setEmail("wqewqdsa");
-        var response = polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO);
+        var response = polizaWorldService.getDeudaSimon(userBasicInfoDTO, simonDebtDTO);
         Assertions.assertNotNull(response);
     }
     @Test
@@ -668,7 +668,7 @@ class PolizaWorldServiceImplTest {
         userBasicInfoDTO.setDocumentType("CC");
         userBasicInfoDTO.setEmail("test@example.com");
 
-        var response = polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO);
+        var response = polizaWorldService.getDeudaSimon(userBasicInfoDTO, simonDebtDTO);
         System.out.println(response);
 
         Assertions.assertNotNull(response, "La respuesta no debería ser nula.");

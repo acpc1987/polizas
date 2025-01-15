@@ -114,15 +114,15 @@ class PolizasControllerTest
     }
     @Test
     public void whenGetDebtService_OK() {
-        Mockito.when(polizaWorldService.getDebtService(Mockito.any(), Mockito.any())).thenReturn(new ResponseDTO<>());
-        ResponseEntity<ResponseDTO<BaseDTO>> aBytesOfPDFResponse = polizasController.getDebtService(Mockito.any(), TOKEN);
+        Mockito.when(polizaWorldService.getDeudaSimon(Mockito.any(), Mockito.any())).thenReturn(new ResponseDTO<>());
+        ResponseEntity<ResponseDTO<BaseDTO>> aBytesOfPDFResponse = polizasController.getDeudaSimon(Mockito.any(), TOKEN);
         assertEquals(HttpStatus.OK, aBytesOfPDFResponse.getStatusCode());
     }
 
     @Test
     void whenGetDebtService_Exception() {
-        Mockito.when(polizaWorldService.getDebtService(Mockito.any(), Mockito.any())).thenThrow(RuntimeException.class);
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getDebtService(Mockito.any(), TOKEN_TEST);
+        Mockito.when(polizaWorldService.getDeudaSimon(Mockito.any(), Mockito.any())).thenThrow(RuntimeException.class);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getDeudaSimon(Mockito.any(), TOKEN_TEST);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
     }
 }

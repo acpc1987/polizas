@@ -382,7 +382,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                 }).block();
     }
 
-    public ResponseDTO<BaseDTO> getDebtService (UserBasicInfoDTO userBasicInfoDTO, SimonDebtDTO simonDebtDTO) {
+    public ResponseDTO<BaseDTO> getDeudaSimon(UserBasicInfoDTO userBasicInfoDTO, SimonDebtDTO simonDebtDTO) {
         LOG.info("Entró a la implementación del servicio consultar polizas transversal");
         ResponseDTO responseDTO = new ResponseDTO();
         String finalUrl = endPointPolizasTransversal.concat(DEBT_SIMON);

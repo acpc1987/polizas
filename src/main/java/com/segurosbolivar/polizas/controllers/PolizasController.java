@@ -104,16 +104,16 @@ public class PolizasController
     }
 
     @ApiOperation(value = "Metodo para consultar la deuda de simón", response = ResponseEntity.class)
-    @PostMapping(value = "/getDebtService", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @PostMapping(value = "/consultaDeudaSimon", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseBody
-    public ResponseEntity<ResponseDTO<BaseDTO>> getDebtService(@Valid @RequestBody SimonDebtDTO simonDebtDTO,
-                                                 @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws BolivarBusinessException {
+    public ResponseEntity<ResponseDTO<BaseDTO>> getDeudaSimon(@Valid @RequestBody SimonDebtDTO simonDebtDTO,
+                                                              @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws BolivarBusinessException {
 
         LOG.info("Entró al controlador del servicio consultar deuda del cliente:");
 
         try {
             UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
-            return new ResponseEntity<>(polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO), HttpStatus.OK);
+            return new ResponseEntity<>(polizaWorldService.getDeudaSimon(userBasicInfoDTO, simonDebtDTO), HttpStatus.OK);
         } catch (Exception err) {
             LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_TRANVERSAL, err));
             return new ResponseEntity<>(new ResponseDTO<>(List.of(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())),
