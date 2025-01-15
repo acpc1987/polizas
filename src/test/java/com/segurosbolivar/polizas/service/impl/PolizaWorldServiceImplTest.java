@@ -1,7 +1,9 @@
 package com.segurosbolivar.polizas.service.impl;
 
 import com.bolivar.error.handling.exception.BolivarBusinessException;
+import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
+import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.model.BcProductEntity;
 import com.segurosbolivar.polizas.domain.dto.SimonDebtDTO;
 import com.segurosbolivar.polizas.domain.dto.model.ConsultarDeudaSimonResponse;
@@ -677,4 +679,28 @@ class PolizaWorldServiceImplTest {
         Assertions.assertFalse(body.getDebts().isEmpty(), "La lista de deudas no debería estar vacía.");
         Assertions.assertEquals("1522524308801", body.getDebts().get(0).getReference(), "La referencia no coincide.");
     }
+    @Test
+    void whenGetDeudaSimonThrowsUnexpectedExceptionThenReturnErrorResponse() {
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+                .thenThrow(new RuntimeException("Unexpected error occurred"));
+
+        SimonDebtDTO simonDebtDTO = new SimonDebtDTO();
+        simonDebtDTO.setReference("3");
+        simonDebtDTO.setOperationType(1);
+        simonDebtDTO.setChannel(1);
+        simonDebtDTO.setInvoice(0);
+
+        UserBasicInfoDTO userBasicInfoDTO = new UserBasicInfoDTO();
+        userBasicInfoDTO.setDocument("12312");
+        userBasicInfoDTO.setDocumentType("CC");
+        userBasicInfoDTO.setEmail("wqewqdsa");
+
+        var response = polizaWorldService.getDeudaSimon(userBasicInfoDTO, simonDebtDTO);
+
+        Assertions.assertNotNull(response);
+
+        Assertions.assertFalse(response.getErrors().isEmpty());
+    }
+
 }

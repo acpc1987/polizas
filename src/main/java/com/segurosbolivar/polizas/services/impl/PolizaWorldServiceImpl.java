@@ -418,11 +418,17 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     err.getResponseBodyAsString(),
                     err);
 
-            ErrorDTO errorDTO = new ErrorDTO(
+            responseDTO.addError(new ErrorDTO(
+                    String.valueOf(err.getStatusCode().value()),
+                    err.getResponseBodyAsString()
+            ));
+            return responseDTO;
+        } catch (Exception ex) {
+            LOG.error("Error inesperado en el servicio consultar deuda polizas transversal: {}", ex.getMessage(), ex);
+            responseDTO.addError(new ErrorDTO(
                     ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(),
-                    "Error al comunicarse con el servicio externo. Código de estado: " + err.getStatusCode()
-            );
-            responseDTO.addError(errorDTO);
+                    "Error interno del servidor: " + ex.getMessage()
+            ));
             return responseDTO;
         }
     }
