@@ -12,6 +12,7 @@ management:
 polizasServiceUrl: ${COM_POLIZAS_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/poliza/api/v1/}
 polizasFutureServiceUrl: ${COM_POLIZAS_FURUTE_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/poliza/api/v1/}
 vehiculoServiceUrl: ${COM_SEGURO_VEHICULO_SERVICE_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/seguro_vehiculo/api/v1/}
+polizasTransversal: ${COM_POLIZAS_TRANSVERSAL_URL:https://fz73xehwah.execute-api.us-east-1.amazonaws.com/dev/poliza_transversal/api/v1/}
 polizasServiceUrlApiKey: ${COM_POLIZAS_API_KEY:4Qsus5DlSD8gXesXfEBzN4ZBRrXaw67e4IQ6CFZX}
 parameterXop: ${COM_POLIZAS_X_OP:ac}
 vehiculoServiceUrlApiKey: ${COM_SEGURO_VEHICULO_SERVICE_API_KEY:2d5cW2KWsp3se7SkcLF2y2FEcj1jK0PT7Hrdyn0C}

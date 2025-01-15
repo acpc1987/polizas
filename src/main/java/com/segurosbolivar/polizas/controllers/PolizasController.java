@@ -8,6 +8,7 @@ import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
 import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
+import com.segurosbolivar.polizas.domain.dto.SimonDebtDTO;
 import com.segurosbolivar.polizas.domain.dto.model.SoatRequest;
 import com.segurosbolivar.polizas.services.PolizaWorldService;
 import com.segurosbolivar.polizas.services.impl.ProfileServiceImpl;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * PolizasController <br>
@@ -41,6 +43,7 @@ public class PolizasController
 
     private static final String ERROR_BOLIVAR_CONMIGO_MESSAGE = "Error en el servicio PolizaWorldService: %s";
     private static final String ERROR_BOLIVAR_CONMIGO_FUTURE = "Error en el servicio Poliza futuras: %s";
+    private static final String ERROR_BOLIVAR_CONMIGO_TRANVERSAL = "Error en el servicio Poliza transversal: %s";
     ProfileServiceImpl profileService;
     PolizaWorldService polizaWorldService;
 
@@ -98,5 +101,23 @@ public class PolizasController
         soatRequest.setUsuario(userBasicInfoDTO.document);
 
         return new ResponseEntity<>(polizaWorldService.getPolizasBase64ToPDF(soatRequest), HttpStatus.OK);
+    }
+
+    @ApiOperation(value = "Metodo para consultar la deuda de simón", response = ResponseEntity.class)
+    @PostMapping(value = "/getDebtService", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @ResponseBody
+    public ResponseEntity<ResponseDTO<BaseDTO>> getDebtService(@Valid @RequestBody SimonDebtDTO simonDebtDTO,
+                                                 @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws BolivarBusinessException {
+
+        LOG.info("Entró al controlador del servicio consultar deuda del cliente:");
+
+        try {
+            UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
+            return new ResponseEntity<>(polizaWorldService.getDebtService(userBasicInfoDTO, simonDebtDTO), HttpStatus.OK);
+        } catch (Exception err) {
+            LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_TRANVERSAL, err));
+            return new ResponseEntity<>(new ResponseDTO<>(List.of(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())),
+                    null, true), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }
