@@ -420,7 +420,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
 
             if (err.getStatusCode().value() == 200) {
                 responseDTO.addError(new ErrorDTO(
-                        ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(),
+                        "500",
                         "La respuesta superó el tamaño del buffer"
                 ));
             } else {
@@ -429,11 +429,6 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                         err.getResponseBodyAsString()
                 ));
             }
-
-            responseDTO.addError(new ErrorDTO(
-                    String.valueOf(err.getStatusCode().value()),
-                    err.getResponseBodyAsString()
-            ));
             return responseDTO;
         } catch (Exception ex) {
             LOG.error("Error inesperado en el servicio consultar deuda polizas transversal: {}", ex.getMessage(), ex);
