@@ -418,6 +418,18 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     err.getResponseBodyAsString(),
                     err);
 
+            if (err.getStatusCode().value() == 200) {
+                responseDTO.addError(new ErrorDTO(
+                        ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(),
+                        "La respuesta superó el tamaño del buffer"
+                ));
+            } else {
+                responseDTO.addError(new ErrorDTO(
+                        String.valueOf(err.getStatusCode().value()),
+                        err.getResponseBodyAsString()
+                ));
+            }
+
             responseDTO.addError(new ErrorDTO(
                     String.valueOf(err.getStatusCode().value()),
                     err.getResponseBodyAsString()
