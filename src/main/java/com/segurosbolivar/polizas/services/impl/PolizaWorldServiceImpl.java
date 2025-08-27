@@ -131,89 +131,14 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     @Cacheable(value = ":polizas:getPolizasFuturas", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasFuture(String documentType, String document, String dateConsult) {
         LOG.info("Entró a la implementación del servicio consultar polizas futuras");
-        LOG.info("Url del servicio sin parámetros: {}", endPointPolizasFuture);
-        String finalUrl = endPointPolizasFuture.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
-        LOG.info("Url del servicio con parámetros: {}", finalUrl);
-        PolicyDTO policyDTO;
-
-        try {
-            LOG.info("Inicia llamado al servicio de consultar pólizas V3");
-            var response = getWebClient().get()
-                    .uri(finalUrl)
-                    .header(API_KEY, endPointPolizasApiKey)
-                    .header(X_OP, paramXOP)
-                    .retrieve()
-                    .bodyToMono(ArrayList.class)
-                    .block();
-
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            LocalDate consultDate = LocalDate.parse(dateConsult, formatter);
-            LocalDate currentDate = LocalDate.now();
-
-            Boolean validateFuture = consultDate.isAfter(currentDate);
-
-            policyDTO = this.validateService(response, validateFuture);
-            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
-        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
-            policyDTO = this.badRequest(err);
-            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
-        } catch (Exception err) {
-            policyDTO = this.internalServerError(err);
-            return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
-        }
+        return executePolizasService(documentType, document, dateConsult, endPointPolizasFuture, "pólizas futuras", false);
     }
 
     @Override
     @Cacheable(value = ":polizas:getPolizasClienteV3", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
     public ResponseDTO getPolizasClienteV3(String documentType, String document, String dateConsult) {
         LOG.info("Entró a la implementación del servicio consultar polizas cliente V3");
-        LOG.info("Url del servicio sin parámetros: {}", endPointPolizasv3);
-        String finalUrl = endPointPolizasv3.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
-        LOG.info("Url del servicio con parámetros: {}", finalUrl);
-        PolicyDTO policyDTO;
-
-        try {
-            LOG.info("Inicia llamado al servicio de consultar pólizas Cliente V3");
-            var response = getWebClient().get()
-                    .uri(finalUrl)
-                    .header(API_KEY, endPointPolizasApiKey)
-                    .header(X_OP, paramXOP)
-                    .retrieve()
-                    .bodyToMono(ArrayList.class)
-                    .block();
-
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            LocalDate consultDate = LocalDate.parse(dateConsult, formatter);
-            LocalDate currentDate = LocalDate.now();
-
-            Boolean validateFuture = consultDate.isAfter(currentDate);
-
-            policyDTO = this.validateService(response, validateFuture);
-            
-            // Construir respuesta directamente para evitar problemas de classloader
-            ResponseDTO responseDTO = new ResponseDTO();
-            if (policyDTO != null && policyDTO.getPolicys() != null) {
-                responseDTO.setBody((ArrayList) policyDTO.getPolicys());
-                responseDTO.setHasErrors(false);
-            } else {
-                responseDTO.setBody(new ArrayList<>());
-                responseDTO.setHasErrors(false);
-            }
-            return responseDTO;
-            
-        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
-            LOG.error("Error WebClient en getPolizasClienteV3: {}", err.getMessage());
-            ResponseDTO errorResponse = new ResponseDTO();
-            errorResponse.setBody(new ArrayList<>());
-            errorResponse.setHasErrors(true);
-            return errorResponse;
-        } catch (Exception err) {
-            LOG.error("Error general en getPolizasClienteV3: {}", err.getMessage());
-            ResponseDTO errorResponse = new ResponseDTO();
-            errorResponse.setBody(new ArrayList<>());
-            errorResponse.setHasErrors(true);
-            return errorResponse;
-        }
+        return executePolizasService(documentType, document, dateConsult, endPointPolizasv3, "pólizas Cliente V3", true);
     }
 
     private PolicyDTO validateService(ArrayList response, Boolean validateFuture){
@@ -493,5 +418,85 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
             ));
             return responseDTO;
         }
+    }
+
+    /**
+     * Método común para ejecutar servicios de polizas y evitar duplicación de código
+     */
+    private ResponseDTO executePolizasService(String documentType, String document, String dateConsult, 
+                                             String endPoint, String serviceName, boolean useDirectResponse) {
+        LOG.info("Url del servicio sin parámetros: {}", endPoint);
+        String finalUrl = endPoint.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType)
+                .concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
+        LOG.info("Url del servicio con parámetros: {}", finalUrl);
+        PolicyDTO policyDTO;
+
+        try {
+            LOG.info("Inicia llamado al servicio de consultar {}", serviceName);
+            var response = getWebClient().get()
+                    .uri(finalUrl)
+                    .header(API_KEY, endPointPolizasApiKey)
+                    .header(X_OP, paramXOP)
+                    .retrieve()
+                    .bodyToMono(ArrayList.class)
+                    .block();
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate consultDate = LocalDate.parse(dateConsult, formatter);
+            LocalDate currentDate = LocalDate.now();
+
+            Boolean validateFuture = consultDate.isAfter(currentDate);
+
+            policyDTO = this.validateService(response, validateFuture);
+            
+            if (useDirectResponse) {
+                // Para V3: construir respuesta directamente para evitar problemas de classloader
+                return buildDirectResponse(policyDTO);
+            } else {
+                // Para Future: usar ResponseBuilderCommonsAPI
+                return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+            }
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
+            if (useDirectResponse) {
+                LOG.error("Error WebClient en {}: {}", serviceName, err.getMessage());
+                return buildErrorResponse();
+            } else {
+                policyDTO = this.badRequest(err);
+                return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+            }
+        } catch (Exception err) {
+            if (useDirectResponse) {
+                LOG.error("Error general en {}: {}", serviceName, err.getMessage());
+                return buildErrorResponse();
+            } else {
+                policyDTO = this.internalServerError(err);
+                return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+            }
+        }
+    }
+
+    /**
+     * Construye una respuesta directa para evitar problemas de classloader
+     */
+    private ResponseDTO buildDirectResponse(PolicyDTO policyDTO) {
+        ResponseDTO responseDTO = new ResponseDTO();
+        if (policyDTO != null && policyDTO.getPolicys() != null) {
+            responseDTO.setBody((ArrayList) policyDTO.getPolicys());
+            responseDTO.setHasErrors(false);
+        } else {
+            responseDTO.setBody(new ArrayList<>());
+            responseDTO.setHasErrors(false);
+        }
+        return responseDTO;
+    }
+
+    /**
+     * Construye una respuesta de error directa
+     */
+    private ResponseDTO buildErrorResponse() {
+        ResponseDTO errorResponse = new ResponseDTO();
+        errorResponse.setBody(new ArrayList<>());
+        errorResponse.setHasErrors(true);
+        return errorResponse;
     }
 }
