@@ -97,6 +97,24 @@ class PolizasControllerTest
     }
 
     @Test
+    void whenGetPolizasClienteV3WithoutFechaCorte_thenResponseOkReturn() throws Exception
+    {
+        Mockito.when(polizaWorldService.getPolizasClienteV3(anyString(), anyString(), anyString())).thenReturn(new ResponseDTO<>());
+        Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasClienteV3(TOKEN_TEST, null);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
+    void whenGetPolizasClienteV3WithEmptyFechaCorte_thenResponseOkReturn() throws Exception
+    {
+        Mockito.when(polizaWorldService.getPolizasClienteV3(anyString(), anyString(), anyString())).thenReturn(new ResponseDTO<>());
+        Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasClienteV3(TOKEN_TEST, "");
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
     public void whenGetPolizaBase64ToPDF_OK() {
         SoatRequest body = new SoatRequest();
         body.setCompania("3");
