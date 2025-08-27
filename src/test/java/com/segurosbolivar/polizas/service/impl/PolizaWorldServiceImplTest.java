@@ -536,6 +536,70 @@ class PolizaWorldServiceImplTest {
     }
 
     @Test
+    void whenGetPolizasClienteV3ThenReturnPolizasByCLient() {
+        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        LinkedHashMap<String, String> header = new LinkedHashMap<>();
+        header.put("code", "200");
+        header.put("status", "Success");
+        LinkedHashMap<String, String> data = new LinkedHashMap<>();
+        data.put("placa", "HTU578");
+        data.put("marca", "NISSAN");
+        data.put("linea", "SENTRA");
+        data.put("modelo", "2014");
+        LinkedHashMap<String, LinkedHashMap<String, String>> plateInfo = new LinkedHashMap<>();
+        plateInfo.put("dataHeader", header);
+        plateInfo.put("data", data);
+        Mockito.doReturn(plateInfo).when(polizaWorldService).getInfoPlate(PLATE_TEST);
+        Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body("[\n"
+                                + "  {\n"
+                                + "    \"nombreMundo\": \"VEHICULOS\",\n"
+                                + "    \"subMundos\": [\n"
+                                + "      {\n"
+                                + "        \"nombreSubMundo\": \"VEHICULOS\",\n"
+                                + "        \"riesgos\": [\n"
+                                + "          {\n"
+                                + "            \"nombreRiesgo\": \"HTU578\",\n"
+                                + "            \"identificacionRiesgo\": \"HTU578\",\n"
+                                + "            \"aliasRiesgo\": \"MI VEHICULOS BOLIVAR\",\n"
+                                + "            \"polizas\": [\n"
+                                + "              {\n"
+                                + "                \"codCia\": 3,\n"
+                                + "                \"codSecc\": \"1\",\n"
+                                + "                \"nombreSecc\": \"AUTOMOVILES\"\n"
+                                + "              }\n"
+                                + "            ]\n"
+                                + "          }\n"
+                                + "        ]\n"
+                                + "      }\n"
+                                + "    ]\n"
+                                + "  }\n"
+                                + "]")
+                        .build()));
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+
+        var response = polizaWorldService.getPolizasClienteV3(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
+        Assertions.assertFalse(response.isHasErrors());
+    }
+
+    @Test
+    void whenGetPolizasClienteV3ThenReturnFailPolizasByCLient() {
+        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        LocalDate futureDate = LocalDate.now().plusDays(5);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String futureDateString = futureDate.format(formatter);
+        var responseFailOne = polizaWorldService.getPolizasClienteV3(DOCUMENT_TYPE, DOCUMENT_ID, futureDateString);
+        Assertions.assertTrue(responseFailOne.isHasErrors());
+    }
+
+    @Test
     public void getSoatBase64ToPDF_OK() throws Exception {
         File path = new File("src/test/java/com/segurosbolivar/polizas/SOAT.pdf");
         byte[] bytes = this.getByteFromFile(path);
