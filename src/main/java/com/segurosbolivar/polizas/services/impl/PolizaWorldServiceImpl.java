@@ -49,6 +49,8 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private String endPointPolizas;
     @Value("${polizasFutureServiceUrl}")
     private String endPointPolizasFuture;
+    @Value("${polizasTransversalv3}")
+    private String endPointPolizasv3;
     @Value("${vehiculoServiceUrl}")
     private String endPointPlates;
     @Value("${polizasServiceUrlApiKey}")
@@ -158,6 +160,59 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         } catch (Exception err) {
             policyDTO = this.internalServerError(err);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
+        }
+    }
+
+    @Override
+    @Cacheable(value = ":polizas:getPolizasClienteV3", cacheManager = "getCachePolizasFuture", key = "{#documentType,#document, #dateConsult}", unless = CONDITION_ERROR)
+    public ResponseDTO getPolizasClienteV3(String documentType, String document, String dateConsult) {
+        LOG.info("Entró a la implementación del servicio consultar polizas cliente V3");
+        LOG.info("Url del servicio sin parámetros: {}", endPointPolizasv3);
+        String finalUrl = endPointPolizasv3.concat(pathPolicy).concat("?tipoDocumento=".concat(documentType).concat("&numeroDocumento=".concat(document)).concat("&fechaCorte=".concat(dateConsult)));
+        LOG.info("Url del servicio con parámetros: {}", finalUrl);
+        PolicyDTO policyDTO;
+
+        try {
+            LOG.info("Inicia llamado al servicio de consultar pólizas Cliente V3");
+            var response = getWebClient().get()
+                    .uri(finalUrl)
+                    .header(API_KEY, endPointPolizasApiKey)
+                    .header(X_OP, paramXOP)
+                    .retrieve()
+                    .bodyToMono(ArrayList.class)
+                    .block();
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate consultDate = LocalDate.parse(dateConsult, formatter);
+            LocalDate currentDate = LocalDate.now();
+
+            Boolean validateFuture = consultDate.isAfter(currentDate);
+
+            policyDTO = this.validateService(response, validateFuture);
+            
+            // Construir respuesta directamente para evitar problemas de classloader
+            ResponseDTO responseDTO = new ResponseDTO();
+            if (policyDTO != null && policyDTO.getPolicys() != null) {
+                responseDTO.setBody((ArrayList) policyDTO.getPolicys());
+                responseDTO.setHasErrors(false);
+            } else {
+                responseDTO.setBody(new ArrayList<>());
+                responseDTO.setHasErrors(false);
+            }
+            return responseDTO;
+            
+        } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
+            LOG.error("Error WebClient en getPolizasClienteV3: {}", err.getMessage());
+            ResponseDTO errorResponse = new ResponseDTO();
+            errorResponse.setBody(new ArrayList<>());
+            errorResponse.setHasErrors(true);
+            return errorResponse;
+        } catch (Exception err) {
+            LOG.error("Error general en getPolizasClienteV3: {}", err.getMessage());
+            ResponseDTO errorResponse = new ResponseDTO();
+            errorResponse.setBody(new ArrayList<>());
+            errorResponse.setHasErrors(true);
+            return errorResponse;
         }
     }
 

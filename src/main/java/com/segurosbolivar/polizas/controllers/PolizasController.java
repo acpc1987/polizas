@@ -5,6 +5,7 @@ import com.bolivar.error.handling.exception.BolivarBusinessException;
 import com.segurosbolivar.PolizasServiceApplication;
 import com.segurosbolivar.config.ErrorsCodeEnum;
 import com.segurosbolivar.polizas.domain.dto.UserBasicInfoDTO;
+import com.segurosbolivar.polizas.domain.dto.PolicyDTO;
 import com.segurosbolivar.polizas.domain.dto.base.BaseDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ErrorDTO;
 import com.segurosbolivar.polizas.domain.dto.base.ResponseDTO;
@@ -44,6 +45,7 @@ public class PolizasController
     private static final String ERROR_BOLIVAR_CONMIGO_MESSAGE = "Error en el servicio PolizaWorldService: %s";
     private static final String ERROR_BOLIVAR_CONMIGO_FUTURE = "Error en el servicio Poliza futuras: %s";
     private static final String ERROR_BOLIVAR_CONMIGO_TRANVERSAL = "Error en el servicio Poliza transversal: %s";
+
     ProfileServiceImpl profileService;
     PolizaWorldService polizaWorldService;
 
@@ -84,6 +86,23 @@ public class PolizasController
             return new ResponseEntity<>(polizaWorldService.getPolizasFuture(userBasicInfoDTO.getDocumentType(), userBasicInfoDTO.getDocument(), fechaCorte), HttpStatus.OK);
         } catch (Exception err) {
             LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_FUTURE, err));
+            return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())),
+                    null, true), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @ApiOperation(value = "Método que retorna la información de polizas de cliente V3", response = ResponseEntity.class)
+    @GetMapping(value = "3/consultaPolizasCliente", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @ResponseStatus(value = HttpStatus.OK)
+    @ResponseBody
+    public ResponseEntity<ResponseDTO<BaseDTO>> getPolizasClienteV3(@RequestHeader(HttpHeaders.AUTHORIZATION) String token,
+                                                                    @RequestParam(required = true) String fechaCorte) {
+        LOG.info("Entró al controlador del servicio de consultar Polizas Cliente V3");
+        try {
+            UserBasicInfoDTO userBasicInfoDTO = profileService.getProfileInfoFromToken(token);
+            return new ResponseEntity<>(polizaWorldService.getPolizasClienteV3(userBasicInfoDTO.getDocumentType(), userBasicInfoDTO.getDocument(), fechaCorte), HttpStatus.OK);
+        } catch (Exception err) {
+            LOG.error(String.format(ERROR_BOLIVAR_CONMIGO_TRANVERSAL, err));
             return new ResponseEntity<>(new ResponseDTO<>(Arrays.asList(new ErrorDTO(ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getCode(), ErrorsCodeEnum.INTERNAL_SERVER_ERROR.getDescription())),
                     null, true), HttpStatus.INTERNAL_SERVER_ERROR);
         }
