@@ -49,7 +49,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private String endPointPolizas;
     @Value("${polizasFutureServiceUrl}")
     private String endPointPolizasFuture;
-    @Value("${polizasTransversalv3}")
+    @Value("${polizasClienteV3ServiceUrl}")
     private String endPointPolizasv3;
     @Value("${vehiculoServiceUrl}")
     private String endPointPlates;

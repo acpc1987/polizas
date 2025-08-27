@@ -72,6 +72,7 @@ class PolizaWorldServiceImplTest {
         ReflectionTestUtils.setField(polizaWorldService, "pathPlate", "/");
         ReflectionTestUtils.setField(polizaWorldService, "pathPolicy", "/");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
+        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasv3", "/polizasEndPointV3");
         ReflectionTestUtils.setField(polizaWorldService, "paramXOP", "ac");
         ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasTransversal", "/deuda_simon");
 
@@ -537,7 +538,6 @@ class PolizaWorldServiceImplTest {
 
     @Test
     void whenGetPolizasClienteV3ThenReturnPolizasByCLient() {
-        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         LinkedHashMap<String, String> header = new LinkedHashMap<>();
         header.put("code", "200");
@@ -590,7 +590,6 @@ class PolizaWorldServiceImplTest {
 
     @Test
     void whenGetPolizasClienteV3ThenReturnFailPolizasByCLient() {
-        ReflectionTestUtils.setField(polizaWorldService, "endPointPolizasFuture", "/polizasEndPointFuture");
         Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
         LocalDate futureDate = LocalDate.now().plusDays(5);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
