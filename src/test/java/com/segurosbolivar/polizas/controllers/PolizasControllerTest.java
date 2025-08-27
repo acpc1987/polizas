@@ -65,18 +65,53 @@ class PolizasControllerTest
     @Test
     void whenGetPolizasFuture_thenResponseOkReturn() throws Exception
     {
-        Mockito.when(polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID)).thenReturn(new ResponseDTO<>());
+        Mockito.when(polizaWorldService.getPolizasFuture(anyString(), anyString(), anyString())).thenReturn(new ResponseDTO<>());
         Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasFuture(TOKEN_TEST, anyString());
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasFuture(TOKEN_TEST, "2024-01-01");
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     }
 
     @Test
     void whenGetPolizasFuture_thenResponseFailReturn() throws Exception
     {
-        Mockito.when(polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID)).thenThrow(RuntimeException.class);
-        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getPolizasFuture(TOKEN_TEST, anyString());
+        Mockito.when(polizaWorldService.getPolizasFuture(anyString(), anyString(), anyString())).thenThrow(RuntimeException.class);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getPolizasFuture(TOKEN_TEST, "2024-01-01");
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
+    }
+
+    @Test
+    void whenGetPolizasClienteV3_thenResponseOkReturn() throws Exception
+    {
+        Mockito.when(polizaWorldService.getPolizasClienteV3(anyString(), anyString(), anyString())).thenReturn(new ResponseDTO<>());
+        Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasClienteV3(TOKEN_TEST, "2024-01-01");
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
+    void whenGetPolizasClienteV3_thenResponseFailReturn() throws Exception
+    {
+        Mockito.when(polizaWorldService.getPolizasClienteV3(anyString(), anyString(), anyString())).thenThrow(RuntimeException.class);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntityBadRequest = polizasController.getPolizasClienteV3(TOKEN_TEST, "2024-01-01");
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseEntityBadRequest.getStatusCode());
+    }
+
+    @Test
+    void whenGetPolizasClienteV3WithoutFechaCorte_thenResponseOkReturn() throws Exception
+    {
+        Mockito.when(polizaWorldService.getPolizasClienteV3(anyString(), anyString(), anyString())).thenReturn(new ResponseDTO<>());
+        Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasClienteV3(TOKEN_TEST, null);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
+    void whenGetPolizasClienteV3WithEmptyFechaCorte_thenResponseOkReturn() throws Exception
+    {
+        Mockito.when(polizaWorldService.getPolizasClienteV3(anyString(), anyString(), anyString())).thenReturn(new ResponseDTO<>());
+        Mockito.when(profileService.getProfileInfoFromToken(TOKEN_TEST)).thenReturn(userBasicInfoDTO);
+        ResponseEntity<ResponseDTO<BaseDTO>> responseEntity = polizasController.getPolizasClienteV3(TOKEN_TEST, "");
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     }
 
     @Test
