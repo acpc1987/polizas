@@ -67,6 +67,9 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
     private String endPointPolizasTransversal;
 
     private static final String MOBILITY_WORLD = "VEHICULOS";
+    private static final String SALUD_VIDA_WORLD = "SALUD-VIDA";
+    private static final String SALUD_WORLD = "SALUD";
+    private static final String SUBMUNDO = "nombreSubMundo";
     private static final String MOBILITY_KEY = "nombreMundo";
     private static final String MOBILITY_SUB_WORLD = "subMundos";
     private static final String MOBILITY_RIESGO_KEY = "riesgos";
@@ -116,7 +119,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     header(API_KEY, endPointPolizasApiKey).
                     retrieve().bodyToMono(ArrayList.class).block();
 
-            policyDTO = this.validateService(response, validateFuture);
+            policyDTO = this.validateService(response, validateFuture, document);
             return new ResponseBuilderCommonsAPI(policyDTO).getResponseDTO();
         } catch (org.springframework.web.reactive.function.client.WebClientResponseException err) {
             policyDTO = this.badRequest(err);
@@ -141,7 +144,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         return executePolizasService(documentType, document, dateConsult, endPointPolizasv3, "pólizas Cliente V3", true);
     }
 
-    private PolicyDTO validateService(ArrayList response, Boolean validateFuture){
+    private PolicyDTO validateService(ArrayList response, Boolean validateFuture, String document) {
         PolicyDTO policyDTO = new PolicyDTO();
         LOG.info("Respuesta del servicio de consultar polizas V3: {}", (new Gson().toJson(response)));
         if (response != null) {
@@ -174,6 +177,11 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(MOBILITY_WORLD)) {
                         LOG.info("Encontro poliza de movilidad");
                         this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
+                    }
+
+                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(SALUD_VIDA_WORLD)) {
+                        LOG.info("Encontro poliza de movilidad");
+                        this.setAseguradoSalud(world, document);
                     }
                 });
                 LOG.info("Respuesta validada: {}", String.valueOf(response));
@@ -447,7 +455,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
 
             Boolean validateFuture = consultDate.isAfter(currentDate);
 
-            policyDTO = this.validateService(response, validateFuture);
+            policyDTO = this.validateService(response, validateFuture, document);
             
             if (useDirectResponse) {
                 // Para V3: construir respuesta directamente para evitar problemas de classloader
@@ -498,5 +506,32 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
         errorResponse.setBody(new ArrayList<>());
         errorResponse.setHasErrors(true);
         return errorResponse;
+    }
+
+
+    public void setAseguradoSalud(LinkedHashMap<String, Object> world, String usuarioDocumento){
+        List<LinkedHashMap<String, Object>> subMundos =
+                (List<LinkedHashMap<String, Object>>) world.get(MOBILITY_SUB_WORLD);
+        if (subMundos == null) {
+            return;
+        }
+
+        subMundos.stream()
+                .filter(sm -> SALUD_WORLD.equals(sm.get(SUBMUNDO)))
+                .findFirst()
+                .ifPresent(subMundo -> {
+                    List<LinkedHashMap<String, Object>> riesgos =
+                            (List<LinkedHashMap<String, Object>>) subMundo.get(MOBILITY_RIESGO_KEY);
+
+                    boolean encontrado = false;
+                    if (riesgos != null) {
+                        encontrado = riesgos.stream()
+                                .anyMatch(r -> usuarioDocumento.equals(r.get(MOBILITY_PLATE_KEY)));
+                    }
+
+                    subMundo.put("asegurado", encontrado);
+
+                });
+
     }
 }

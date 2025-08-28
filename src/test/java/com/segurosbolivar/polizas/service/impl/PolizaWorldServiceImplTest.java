@@ -766,4 +766,118 @@ class PolizaWorldServiceImplTest {
         Assertions.assertFalse(response.getErrors().isEmpty());
     }
 
+    @Test
+    void whenGetPolizasThenReturnSaludPolizasByCLient() {
+        Mockito.when(polizaWorldService.getWebClient()).thenReturn(webClient);
+        LinkedHashMap<String, String> header = new LinkedHashMap<>();
+        header.put("code", "200");
+        header.put("status", "Success");
+        LinkedHashMap<String, String> data = new LinkedHashMap<>();
+        data.put("placa", "HTU578");
+        data.put("marca", "NISSAN");
+        data.put("linea", "SENTRA");
+        data.put("modelo", "2014");
+        LinkedHashMap<String, LinkedHashMap<String, String>> plateInfo = new LinkedHashMap<>();
+        plateInfo.put("dataHeader", header);
+        plateInfo.put("data", data);
+        //Mockito.when(polizaWorldService.getInfoPlate("HTU578")).thenReturn(plateInfo);
+        Mockito.doReturn(plateInfo).when(polizaWorldService).getInfoPlate(PLATE_TEST);
+        Mockito.when(exchangeFunction.exchange(any(ClientRequest.class)))
+                .thenReturn(Mono.just(ClientResponse.create(HttpStatus.OK)
+                        .header(CONTENT_TYPE, APP_JSON)
+                        .body("[\n" +
+                                "   {\n" +
+                                "      \"nombreMundo\":\"SALUD-VIDA\",\n" +
+                                "      \"subMundos\":[\n" +
+                                "         {\n" +
+                                "            \"nombreSubMundo\":\"SALUD\",\n" +
+                                "            \"riesgos\":[\n" +
+                                "               {\n" +
+                                "                  \"nombreRiesgo\":\"GUILLERMO ALBERTO CRUZ ALEMAN\",\n" +
+                                "                  \"aliasRiesgo\":\"Mi seguro de salud\",\n" +
+                                "                  \"identificacionRiesgo\":\"79782673\",\n" +
+                                "                  \"polizas\":[\n" +
+                                "                     {\n" +
+                                "                        \"codCia\":2,\n" +
+                                "                        \"codSecc\":\"34\",\n" +
+                                "                        \"nombreSecc\":\"SALUD\",\n" +
+                                "                        \"codRamo\":87,\n" +
+                                "                        \"nombreProducto\":\"BIENESTAR Y SALUD PARA DISFRUTAR\",\n" +
+                                "                        \"codSubProducto\":null,\n" +
+                                "                        \"nombreSubProducto\":null,\n" +
+                                "                        \"rol\":\"1\",\n" +
+                                "                        \"poliza\":1004696199104,\n" +
+                                "                        \"polizaFlotante\":null,\n" +
+                                "                        \"numeroSecuenciaPoliza\":29812835541,\n" +
+                                "                        \"polizaAnterior\":\"1004696199103\",\n" +
+                                "                        \"fechaVencimiento\":\"2025-11-01T00:00:00.000-05:00\",\n" +
+                                "                        \"indicadorColorDiasVigencia\":true,\n" +
+                                "                        \"porcentageVigencia\":82.46575342465754,\n" +
+                                "                        \"fechaVigencia\":\"2024-11-01T00:00:00.000-05:00\",\n" +
+                                "                        \"valorTotalAsegurado\":1000000000,\n" +
+                                "                        \"tipoCarnet\":\"S\",\n" +
+                                "                        \"endoso\":\"0\",\n" +
+                                "                        \"numeroRiesgo\":\"1\",\n" +
+                                "                        \"polizaFinanciada\":false,\n" +
+                                "                        \"renovacionAutomatica\":true,\n" +
+                                "                        \"ciudadInmueble\":null,\n" +
+                                "                        \"desCiudadInmueble\":null,\n" +
+                                "                        \"tomador\":null,\n" +
+                                "                        \"tipoPlanAuto\":null,\n" +
+                                "                        \"tipoCobroPoliza\":\"CC-CAJA DE LA COMPANIA\",\n" +
+                                "                        \"canalDesctoPoliza\":null\n" +
+                                "                     }\n" +
+                                "                  ]\n" +
+                                "               },\n" +
+                                "               {\n" +
+                                "                  \"nombreRiesgo\":\"LAURA MERCEDES MOGOLLON ECHEVERRY\",\n" +
+                                "                  \"aliasRiesgo\":\"Mi seguro de salud\",\n" +
+                                "                  \"identificacionRiesgo\":\"52698280\",\n" +
+                                "                  \"polizas\":[\n" +
+                                "                     {\n" +
+                                "                        \"codCia\":2,\n" +
+                                "                        \"codSecc\":\"34\",\n" +
+                                "                        \"nombreSecc\":\"SALUD\",\n" +
+                                "                        \"codRamo\":90,\n" +
+                                "                        \"nombreProducto\":\"SALUD A SU MEDIDA\",\n" +
+                                "                        \"codSubProducto\":null,\n" +
+                                "                        \"nombreSubProducto\":null,\n" +
+                                "                        \"rol\":\"1\",\n" +
+                                "                        \"poliza\":1141000000201,\n" +
+                                "                        \"polizaFlotante\":null,\n" +
+                                "                        \"numeroSecuenciaPoliza\":29816675880,\n" +
+                                "                        \"polizaAnterior\":null,\n" +
+                                "                        \"fechaVencimiento\":\"2025-12-05T00:00:00.000-05:00\",\n" +
+                                "                        \"indicadorColorDiasVigencia\":true,\n" +
+                                "                        \"porcentageVigencia\":73.15068493150685,\n" +
+                                "                        \"fechaVigencia\":\"2024-12-04T00:00:00.000-05:00\",\n" +
+                                "                        \"valorTotalAsegurado\":0,\n" +
+                                "                        \"tipoCarnet\":\"S\",\n" +
+                                "                        \"endoso\":\"1\",\n" +
+                                "                        \"numeroRiesgo\":\"1\",\n" +
+                                "                        \"polizaFinanciada\":false,\n" +
+                                "                        \"renovacionAutomatica\":true,\n" +
+                                "                        \"ciudadInmueble\":null,\n" +
+                                "                        \"desCiudadInmueble\":null,\n" +
+                                "                        \"tomador\":null,\n" +
+                                "                        \"tipoPlanAuto\":null,\n" +
+                                "                        \"tipoCobroPoliza\":\"DB-DEBITO AUTOMATICO\",\n" +
+                                "                        \"canalDesctoPoliza\":{\n" +
+                                "                           \"codigo\":\"3\",\n" +
+                                "                           \"valor\":\"CUENTA DE AHORROS\"\n" +
+                                "                        }\n" +
+                                "                     }\n" +
+                                "                  ]\n" +
+                                "               }\n" +
+                                "            ]\n" +
+                                "         }\n" +
+                                "      ]\n" +
+                                "   }\n" +
+                                "]")
+                        .build()));
+        Mockito.when(bcProductRepository.findAll()).thenReturn(subProductInfo);
+        var response = polizaWorldService.getPolizasBolivarWorlds(DOCUMENT_TYPE, DOCUMENT_ID);
+        Assertions.assertFalse(response.isHasErrors());
+    }
+
 }
