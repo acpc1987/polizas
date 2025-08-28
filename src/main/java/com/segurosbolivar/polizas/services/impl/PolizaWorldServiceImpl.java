@@ -178,11 +178,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                         LOG.info("Encontro poliza de movilidad");
                         this.validateResponse(lstProductsAndSubProducts, world, validateFuture);
                     }
-
-                    if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(SALUD_VIDA_WORLD)) {
-                        LOG.info("Valida poliza de salud-vida");
-                        this.setAseguradoSalud(world, document);
-                    }
+                    this.setAseguradoSalud(world, document);
                 });
                 LOG.info("Respuesta validada: {}", String.valueOf(response));
                 policyDTO.setPolicys(response);
@@ -510,28 +506,35 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
 
 
     public void setAseguradoSalud(LinkedHashMap<String, Object> world, String usuarioDocumento){
-        List<LinkedHashMap<String, Object>> subMundos =
-                (List<LinkedHashMap<String, Object>>) world.get(MOBILITY_SUB_WORLD);
-        if (subMundos == null) {
-            return;
+
+        if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(SALUD_VIDA_WORLD)) {
+            List<LinkedHashMap<String, Object>> subMundos =
+                    (List<LinkedHashMap<String, Object>>) world.get(MOBILITY_SUB_WORLD);
+            if (subMundos == null) {
+                return;
+            }
+
+            subMundos.stream()
+                    .filter(sm -> SALUD_WORLD.equals(sm.get(SUBMUNDO)))
+                    .findFirst()
+                    .ifPresent(subMundo -> {
+                        List<LinkedHashMap<String, Object>> riesgos =
+                                (List<LinkedHashMap<String, Object>>) subMundo.get(MOBILITY_RIESGO_KEY);
+
+                        boolean encontrado = false;
+                        if (riesgos != null) {
+                            encontrado = riesgos.stream()
+                                    .anyMatch(r -> usuarioDocumento.equals(r.get(MOBILITY_PLATE_KEY)));
+                        }
+
+                        subMundo.put("asegurado", encontrado);
+
+                    });
         }
 
-        subMundos.stream()
-                .filter(sm -> SALUD_WORLD.equals(sm.get(SUBMUNDO)))
-                .findFirst()
-                .ifPresent(subMundo -> {
-                    List<LinkedHashMap<String, Object>> riesgos =
-                            (List<LinkedHashMap<String, Object>>) subMundo.get(MOBILITY_RIESGO_KEY);
 
-                    boolean encontrado = false;
-                    if (riesgos != null) {
-                        encontrado = riesgos.stream()
-                                .anyMatch(r -> usuarioDocumento.equals(r.get(MOBILITY_PLATE_KEY)));
-                    }
 
-                    subMundo.put("asegurado", encontrado);
 
-                });
 
     }
 }
