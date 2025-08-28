@@ -180,7 +180,7 @@ public class PolizaWorldServiceImpl implements PolizaWorldService {
                     }
 
                     if (world.get(MOBILITY_KEY) != null && world.get(MOBILITY_KEY).equals(SALUD_VIDA_WORLD)) {
-                        LOG.info("Encontro poliza de movilidad");
+                        LOG.info("Valida poliza de salud-vida");
                         this.setAseguradoSalud(world, document);
                     }
                 });
